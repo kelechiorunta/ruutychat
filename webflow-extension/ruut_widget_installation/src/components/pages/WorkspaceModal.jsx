@@ -866,7 +866,7 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
             key={i}
             className={`d-flex justify-content-between align-items-center p-3 mb-2 rounded cursor-pointer border ${
               selected === ws.id
-                ? 'border-primary bg-primary text-white'
+                ? 'border-primary text-white'
                 : 'border-secondary text-light bg-workspace'
             }`}
             onClick={() => setSelected(ws.id)}
@@ -924,6 +924,11 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
 
       <Modal.Footer className="bg-dark text-white d-flex flex-column">
         <Button
+          style={{
+            backgroundColor: selected && '#a450e9',
+            color: selected && 'white',
+            width: selected && '80%'
+          }}
           className="m-auto w-100"
           variant="primary"
           disabled={!selected}
