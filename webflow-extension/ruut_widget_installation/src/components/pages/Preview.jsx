@@ -31,7 +31,7 @@ function Preview({ isOpen, onClose }) {
           if (iframeRef.current && isOpen) {
             const doc =
               iframeRef.current.contentDocument || iframeRef.current.contentWindow.document;
-
+            console.log('widget:', widgetScript);
             // Inject the script into iframe
             doc.open();
             doc.write(`
@@ -66,7 +66,7 @@ function Preview({ isOpen, onClose }) {
                       var launcherContainer = document.querySelector("div"); 
                       var launcher = launcherContainer.querySelectorAll("button")[0];
                       console.log("LAUNCHER", launcher) 
-                      console.log("widget:", ${widgetScript})
+                      
                       if (launcher) {
                         launcher.click();
                         console.log("Widget auto-clicked");
