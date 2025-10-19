@@ -126,7 +126,7 @@ function Preview({ isOpen, onClose }) {
               const doc = iframe.contentDocument;
               if (!doc) return;
 
-              // Write base HTML
+              // Build iframe HTML shell
               doc.open();
               doc.write(`
                 <!DOCTYPE html>
@@ -146,8 +146,8 @@ function Preview({ isOpen, onClose }) {
                         background: #fff;
                       }
                       #ruut-container {
-                        width: 100% !important;
-                        height: 100% !important;
+                        width: 100%;
+                        height: 100%;
                       }
                     </style>
                   </head>
@@ -158,7 +158,7 @@ function Preview({ isOpen, onClose }) {
               `);
               doc.close();
 
-              // 🧠 Inject widget script + improved load handling
+              // 🧠 Inject refined loader script
               const loader = doc.createElement('script');
               loader.type = 'text/javascript';
               loader.innerHTML = `
@@ -167,29 +167,46 @@ function Preview({ isOpen, onClose }) {
                     console.log("[RUUT] 🧠 Executing extracted widget script...");
                     ${extractedScript}
   
-                    // Wait for SDK.js script load
-                    const waitForSDK = () => {
-                      if (window.ruutSDK && typeof window.ruutSDK.toggle === 'function') {
-                        console.log("[RUUT] ✅ SDK detected — opening widget...");
-                        window.ruutSDK.toggle();
-                      } else {
-                        console.log("[RUUT] ⏳ SDK not ready, retrying...");
-                        setTimeout(waitForSDK, 1000);
+                    // 🔁 Wait for SDK init robustly
+                    const ensureSDKReady = () => {
+                      const sdk = window.ruutSDK || window.$chatwoot;
+                      if (sdk && typeof sdk.toggle === 'function') {
+                        console.log("[RUUT] ✅ SDK ready — opening widget...");
+                        try { sdk.toggle(); } catch(e){ console.error("[RUUT] ⚠️ toggle() failed:", e); }
+                        return true;
                       }
+                      return false;
                     };
   
-                    // Option 1️⃣: Hook directly to the SDK script load event if available
+                    // 1️⃣ Polling fallback
+                    let retries = 0;
+                    const pollForSDK = () => {
+                      if (ensureSDKReady()) return;
+                      if (retries++ > 15) {
+                        console.warn("[RUUT] ❌ SDK not found after 15s");
+                        return;
+                      }
+                      console.log("[RUUT] ⏳ SDK not ready yet (attempt", retries, ")");
+                      setTimeout(pollForSDK, 1000);
+                    };
+  
+                    // 2️⃣ Watch DOM for widget mount
+                    const observer = new MutationObserver(() => {
+                      if (ensureSDKReady()) observer.disconnect();
+                    });
+                    observer.observe(document.body, { childList: true, subtree: true });
+  
+                    // 3️⃣ Trigger once SDK script is loaded
                     const sdkScript = document.querySelector('script[src*="/packs/js/sdk.js"]');
                     if (sdkScript) {
                       sdkScript.addEventListener('load', () => {
-                        console.log("[RUUT] 📦 SDK script loaded!");
-                        waitForSDK();
+                        console.log("[RUUT] 📦 SDK script tag loaded — waiting for init...");
+                        pollForSDK();
                       });
                     } else {
-                      // Option 2️⃣: fallback polling if not found yet
-                      setTimeout(waitForSDK, 2000);
+                      console.log("[RUUT] ⚠️ SDK script tag not detected — polling directly...");
+                      pollForSDK();
                     }
-  
                   } catch (err) {
                     console.error("[RUUT] ❌ Widget script error:", err);
                   }
@@ -198,11 +215,6 @@ function Preview({ isOpen, onClose }) {
               doc.body.appendChild(loader);
 
               console.log('[RUUT] 🚀 Widget script injected & executing.');
-
-              // 🔁 Parent listens for iframe messages (optional)
-              window.addEventListener('message', (event) => {
-                console.log('[RUUT] 📨 Message from iframe:', event.data);
-              });
             } catch (err) {
               console.error('[RUUT] ❌ Sandbox injection failed:', err);
             }
