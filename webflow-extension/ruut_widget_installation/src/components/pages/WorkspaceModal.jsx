@@ -760,7 +760,7 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
 
           {/* <img src="https://ruutchat.vercel.app" /> */}
 
-          <embed
+          <iframe
             width="200"
             height="200"
             style={{
