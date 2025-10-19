@@ -108,76 +108,89 @@ function Preview({ isOpen, onClose }) {
         }
 
         const data = await response.json();
-        if (!data) return;
+        if (!data?.web_widget_script) return;
 
-        // Clean escaped characters from the widget script
-        const widgetScript = data.web_widget_script.replace(/\\n/g, '\n').replace(/\\"/g, '"');
+        // 🧼 Clean and extract script content
+        let widgetScript = data.web_widget_script.replace(/\\n/g, '\n').replace(/\\"/g, '"').trim();
 
+        const match = widgetScript.match(/<script[^>]*>([\s\S]*?)<\/script>/i);
+        const extractedScript = match ? match[1].trim() : widgetScript;
+
+        console.log('[RUUT] 🧩 Extracted widget script:', extractedScript.slice(0, 200));
+
+        // 🧱 Inject into iframe
         if (iframeRef.current && isOpen) {
-          const doc = iframeRef.current.contentDocument || iframeRef.current.contentWindow.document;
+          const iframe = iframeRef.current;
+          const doc = iframe.contentDocument || iframe.contentWindow.document;
 
-          console.log('widget:', widgetScript);
-
-          // Inject widget HTML and script into the iframe
-          const htmlContent = `
+          doc.open();
+          doc.write(`
             <!DOCTYPE html>
             <html>
               <head>
                 <meta charset="UTF-8" />
-                <title>Preview</title>
+                <title>RUUT Widget Preview</title>
                 <style>
                   html, body {
-                    margin: auto;
+                    margin: 0;
                     padding: 0;
                     width: 100%;
                     height: 100%;
                     display: flex;
                     justify-content: center;
                     align-items: center;
+                    background: #fff;
                   }
                   #ruut-container {
                     width: 100% !important;
                     height: 100% !important;
-                    margin: auto !important;
                   }
                 </style>
               </head>
               <body>
                 <div id="ruut-container"></div>
-                ${widgetScript}
-  
-                <script>
-                  function tryClick() {
-                    const launcher = document.querySelector(
-                      'button[id^="launcher"], button[data-testid*="launcher"], .ruut-launcher, #chatwoot_live_chat_widget button'
-                    );
-                    
-                    console.log("LAUNCHER:", launcher);
-  
-                    if (launcher) {
-                      launcher.click();
-                      console.log("Widget auto-clicked");
-                    } else {
-                      console.log("Widget failed to auto-click");
-                      // setTimeout(tryClick, 5);
-                    }
-                  }
-  
-                  window.addEventListener("load", () => {
-                    console.log("[RUUT] 🪄 Window loaded — trying widget auto-click...");
-                    tryClick();
-                  });
-                </script>
+                <div id="loading">Loading widget...</div>
               </body>
             </html>
-          `;
-
-          doc.open();
-          doc.write(htmlContent);
+          `);
           doc.close();
+
+          // Wait until iframe doc fully loaded
+          iframe.onload = () => {
+            try {
+              const scriptEl = doc.createElement('script');
+              scriptEl.type = 'text/javascript';
+              scriptEl.textContent = extractedScript;
+              doc.body.appendChild(scriptEl);
+
+              console.log('[RUUT] 🚀 Widget script injected & executing.');
+
+              // Auto-click launcher after script load
+              const autoClick = () => {
+                const launcher = doc.querySelector(
+                  'button[id^="launcher"], button[data-testid*="launcher"], .ruut-launcher, #chatwoot_live_chat_widget button'
+                );
+                if (launcher) {
+                  launcher.click();
+                  console.log('[RUUT] ✅ Widget auto-clicked');
+                } else {
+                  console.log('[RUUT] ⏳ Launcher not found, retrying...');
+                  setTimeout(autoClick, 500);
+                }
+              };
+
+              window.addEventListener('message', (event) => {
+                console.log('[RUUT] 📨 Message from iframe:', event.data);
+              });
+
+              setTimeout(autoClick, 1500);
+            } catch (err) {
+              console.error('[RUUT] ❌ Widget script failed to execute:', err);
+            }
+          };
         }
       } catch (error) {
-        console.error('❌ Failed to create workspace:', error);
+        console.error('❌ Failed to embed workspace:', error);
       }
     };
 
