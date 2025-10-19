@@ -64,10 +64,9 @@ function Preview({ isOpen, onClose }) {
                   <script>
                     
                     function tryClick() {
-                      var launcherContainer = document.querySelector("div"); 
-                      var launcher = launcherContainer.querySelectorAll("button")[0];
+                      const launcher = document.querySelector('button[id^="launcher"], button[data-testid*="launcher"], .ruut-launcher, #chatwoot_live_chat_widget button');
                       console.log("LAUNCHER", launcher) 
-                      console.log('widget:', ${widgetScript.toString()})
+                      // console.log('widget:', ${widgetScript.toString()})
                       if (launcher) {
                         launcher.click();
                         console.log("Widget auto-clicked");
@@ -76,7 +75,10 @@ function Preview({ isOpen, onClose }) {
                         // setTimeout(tryClick, 5);
                       }
                     }
-                    tryClick();
+                    window.addEventListener("load", () => {
+    console.log("[RUUT] 🪄 Window loaded — trying widget auto-click...");
+    tryClick();
+  });
                   </script>
                   </body>
                 </html>
