@@ -72,7 +72,7 @@ function Preview({ isOpen, onClose }) {
                         console.log("Widget auto-clicked");
                       } else {
                       console.log("Widget failed to autoclick");
-                        // setTimeout(tryClick, 5);
+                        setTimeout(tryClick, 5);
                       }
                     }
                     window.addEventListener("load", () => {
