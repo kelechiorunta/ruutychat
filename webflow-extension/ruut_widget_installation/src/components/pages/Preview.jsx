@@ -66,7 +66,7 @@ function Preview({ isOpen, onClose }) {
                     function tryClick() {
                       const launcher = document.querySelector('button[id^="launcher"], button[data-testid*="launcher"], .ruut-launcher, #chatwoot_live_chat_widget button');
                       console.log("LAUNCHER", launcher) 
-                      // console.log('widget:', ${widgetScript.toString()})
+                     
                       if (launcher) {
                         launcher.click();
                         console.log("Widget auto-clicked");
