@@ -606,12 +606,41 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
         injectedScript.textContent = script;
         doc.body.appendChild(injectedScript);
 
+        // Listen for messages from the parent
+        window.addEventListener('message', (event) => {
+          if (event.origin !== 'https://ruutchatty.vercel.app') return;
+          console.log('📨 Message from parent:', event.data);
+
+          if (event.data.action === 'startRotation') {
+            // Do something with the data
+            startCubeRotation(event.data.speed);
+          }
+        });
+
+        // Send a message back to the parent
+        window.parent.postMessage({ status: 'rotationStarted' }, 'https://ruutchatty.vercel.app');
+
         // Safe listener in parent for sandbox postMessages
         window.addEventListener('message', (event) => {
           if (event.data?.source === 'ruut-widget') {
             console.log('[RUUT widget event]', event.data);
           }
         });
+
+        // Listen for messages from the iframe
+        window.addEventListener('message', (event) => {
+          if (event.origin !== 'https://rotating-cube-demo-app.vercel.app') return;
+          console.log('📩 Message from child:', event.data);
+        });
+
+        // Example: send a message to the iframe
+        function sendMessageToChild() {
+          iframeRef.current.contentWindow.postMessage(
+            { action: 'startRotation', speed: 2 },
+            'https://rotating-cube-demo-app.vercel.app'
+          );
+        }
+        sendMessageToChild();
       } catch (err) {
         console.error('⚠️ Sandbox injection failed:', err);
       }
@@ -761,6 +790,7 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
           {/* <img src="https://ruutchat.vercel.app" /> */}
 
           <iframe
+            srcDoc=".vercel.app"
             width="200"
             height="200"
             style={{
