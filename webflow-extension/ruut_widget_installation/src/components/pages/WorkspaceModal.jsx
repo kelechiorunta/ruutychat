@@ -966,7 +966,7 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
 
           {/* <img src="https://ruutchat.vercel.app" /> */}
 
-          <iframe
+          {/* <iframe
             srcDoc=".vercel.app"
             width="200"
             height="200"
@@ -977,10 +977,10 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
               borderRadius: '100%'
             }}
             src="https://rotating-cube-demo-app.vercel.app"
-          />
+          /> */}
           <iframe
-            src="https://stairs-scss-demo.vercel.app"
-            sandbox="allow-popups"
+            // src="https://stairs-scss-demo.vercel.app"
+            // sandbox="allow-popups"
             ref={iframeRef}
             width="300"
             height="300"
