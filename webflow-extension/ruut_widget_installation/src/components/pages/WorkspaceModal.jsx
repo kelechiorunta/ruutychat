@@ -886,7 +886,7 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
                     setSelected(selected === ws.id ? null : ws.id);
                   }}
                 />
-                {selected === ws.id && (
+                {selected && selected === ws.id && (
                   <Dropdown>
                     <Dropdown.Toggle
                       as="div"
