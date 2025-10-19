@@ -460,6 +460,193 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
 
   // Embed the widget on Webflow site — cross-domain safe version
   // ✅ Handle Embed - Safe, cross-origin proof
+  // const handleEmbed = async (id) => {
+  //   try {
+  //     const response = await fetch(`${process.env.API_BASE}/webflow/workspace/${id}`, {
+  //       method: 'GET',
+  //       headers: { 'Content-Type': 'application/json' },
+  //       credentials: 'include'
+  //     });
+
+  //     if (!response.ok) {
+  //       const text = await response.text();
+  //       throw new Error(`Server responded ${response.status}: ${text}`);
+  //     }
+
+  //     const data = await response.json();
+  //     console.log('API data', data);
+
+  //     if (!data?.web_widget_script) return;
+
+  //     // 🧼 Clean escaped characters
+  //     let widgetScript = data.web_widget_script.replace(/\\n/g, '\n').replace(/\\"/g, '"').trim();
+  //     if (widgetScript.startsWith('<script')) {
+  //       const match = widgetScript.match(/<script[^>]*>([\s\S]*?)<\/script>/i);
+  //       if (match) widgetScript = match[1].trim();
+  //     }
+
+  //     console.log(
+  //       '%c[RUUT DEBUG] Extracted widget script:',
+  //       'color:#00bfa6;',
+  //       widgetScript.slice(0, 200)
+  //     );
+
+  //     // 🧩 Build a sandbox-safe embed script
+  //     const sandboxSafeScript = `
+  //     (function() {
+  //       const BASE_URL = "https://app.ruut.chat";
+  //       const TOKEN = "${data.website_token || 'pvoRCdKr8Foyv4iTGjKAUzgu'}";
+
+  //       // 🔒 postMessage helper
+  //       function postStatus(status, details) {
+  //         try {
+  //           window.parent.postMessage({ source: 'ruut-widget', status, details }, '*');
+  //         } catch (_) {}
+  //       }
+
+  //       function runWidget() {
+  //         try {
+  //           const script = document.createElement("script");
+  //           script.src = BASE_URL + "/packs/js/sdk.js";
+  //           script.defer = true;
+  //           script.async = true;
+  //           document.head.appendChild(script);
+
+  //           script.onload = function() {
+  //             postStatus("sdk_loaded");
+  //             if (window.ruutSDK && window.ruutSDK.run) {
+  //               window.ruutSDK.run({ websiteToken: TOKEN, baseUrl: BASE_URL });
+  //               postStatus("widget_started");
+  //             } else {
+  //               postStatus("sdk_not_ready");
+  //             }
+  //           };
+  //         } catch (e) {
+  //           postStatus("error", e.message);
+  //         }
+  //       }
+
+  //       // Disable restricted APIs in sandbox
+  //       if (window.top !== window.self) {
+  //         console.log("[RUUT] Sandbox detected — safe mode.");
+  //         try { navigator.mediaDevices = undefined; } catch (_) {}
+  //       }
+
+  //       runWidget();
+  //     })();
+  //   `;
+
+  //     // 💾 Store locally to inject into preview iframe
+  //     setScript(sandboxSafeScript);
+
+  //     // Inject into Webflow Designer canvas (optional)
+  //     if (window.webflow?.canvas) {
+  //       await window.webflow.canvas.addNode({
+  //         type: 'Embed',
+  //         data: { code: sandboxSafeScript },
+  //         parent: window.webflow.canvas.getSelectedNode()?.id || null
+  //       });
+  //     }
+
+  //     setShowConfetti(true);
+  //   } catch (error) {
+  //     console.error('❌ Failed to embed workspace:', error);
+  //   }
+  // };
+
+  // // ✅ Render preview — fully same-origin safe
+  // useEffect(() => {
+  //   if (!iframeRef.current || !script) return;
+
+  //   const iframe = iframeRef.current;
+
+  //   // 🧠 Always write into a blank, same-origin iframe
+  //   iframe.src = 'about:blank';
+
+  //   // Wait until the blank document is ready before writing
+  //   iframe.onload = () => {
+  //     try {
+  //       const doc = iframe.contentDocument;
+  //       if (!doc) return;
+
+  //       const html = `
+  //       <!DOCTYPE html>
+  //       <html>
+  //         <head>
+  //           <meta charset="UTF-8" />
+  //           <title>RUUT Widget Preview</title>
+  //           <style>
+  //             html, body {
+  //               margin: 0; padding: 0;
+  //               width: 100%; height: 100%;
+  //               background: #fff;
+  //               display: flex; justify-content: center; align-items: center;
+  //             }
+  //             #ruut-container { width: 100%; height: 100%; position: relative; }
+  //             #loading {
+  //               position: absolute; font-family: sans-serif;
+  //               font-size: 14px; color: #666; animation: blink 1.5s infinite;
+  //             }
+  //             @keyframes blink { 50% { opacity: 0.4; } }
+  //           </style>
+  //         </head>
+  //         <body>
+  //           <div id="ruut-container">
+  //             <div id="loading">Loading widget…</div>
+  //           </div>
+  //         </body>
+  //       </html>
+  //     `;
+
+  //       doc.open();
+  //       doc.write(html);
+  //       doc.close();
+
+  //       const injectedScript = doc.createElement('script');
+  //       injectedScript.textContent = script;
+  //       doc.body.appendChild(injectedScript);
+
+  //       // Listen for messages from the parent
+  //       window.addEventListener('message', (event) => {
+  //         if (event.origin !== 'https://ruutchatty.vercel.app') return;
+  //         console.log('📨 Message from parent:', event.data);
+
+  //         if (event.data.action === 'startRotation') {
+  //           // Do something with the data
+  //           startCubeRotation(event.data.speed);
+  //         }
+  //       });
+
+  //       // Send a message back to the parent
+  //       window.parent.postMessage({ status: 'rotationStarted' }, 'https://ruutchatty.vercel.app');
+
+  //       // Safe listener in parent for sandbox postMessages
+  //       window.addEventListener('message', (event) => {
+  //         if (event.data?.source === 'ruut-widget') {
+  //           console.log('[RUUT widget event]', event.data);
+  //         }
+  //       });
+
+  //       // Listen for messages from the iframe
+  //       window.addEventListener('message', (event) => {
+  //         if (event.origin !== 'https://rotating-cube-demo-app.vercel.app') return;
+  //         console.log('📩 Message from child:', event.data);
+  //       });
+
+  //       // Example: send a message to the iframe
+  //       function sendMessageToChild() {
+  //         iframeRef.current.contentWindow.postMessage(
+  //           { action: 'startRotation', speed: 2 },
+  //           'https://rotating-cube-demo-app.vercel.app'
+  //         );
+  //       }
+  //       sendMessageToChild();
+  //     } catch (err) {
+  //       console.error('⚠️ Sandbox injection failed:', err);
+  //     }
+  //   };
+  // }, [script]);
+
   const handleEmbed = async (id) => {
     try {
       const response = await fetch(`${process.env.API_BASE}/webflow/workspace/${id}`, {
@@ -493,53 +680,49 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
 
       // 🧩 Build a sandbox-safe embed script
       const sandboxSafeScript = `
-      (function() {
-        const BASE_URL = "https://app.ruut.chat";
-        const TOKEN = "${data.website_token || 'pvoRCdKr8Foyv4iTGjKAUzgu'}";
-
-        // 🔒 postMessage helper
-        function postStatus(status, details) {
-          try {
-            window.parent.postMessage({ source: 'ruut-widget', status, details }, '*');
-          } catch (_) {}
-        }
-
-        function runWidget() {
-          try {
-            const script = document.createElement("script");
-            script.src = BASE_URL + "/packs/js/sdk.js";
-            script.defer = true;
-            script.async = true;
-            document.head.appendChild(script);
-
-            script.onload = function() {
-              postStatus("sdk_loaded");
-              if (window.ruutSDK && window.ruutSDK.run) {
-                window.ruutSDK.run({ websiteToken: TOKEN, baseUrl: BASE_URL });
-                postStatus("widget_started");
-              } else {
-                postStatus("sdk_not_ready");
-              }
-            };
-          } catch (e) {
-            postStatus("error", e.message);
+        (function() {
+          const BASE_URL = "https://app.ruut.chat";
+          const TOKEN = "${data.website_token || 'pvoRCdKr8Foyv4iTGjKAUzgu'}";
+  
+          function postStatus(status, details) {
+            try {
+              window.parent.postMessage({ source: 'ruut-widget', status, details }, '*');
+            } catch (_) {}
           }
-        }
+  
+          function runWidget() {
+            try {
+              const script = document.createElement("script");
+              script.src = BASE_URL + "/packs/js/sdk.js";
+              script.defer = true;
+              script.async = true;
+              document.head.appendChild(script);
+  
+              script.onload = function() {
+                postStatus("sdk_loaded");
+                if (window.ruutSDK && window.ruutSDK.run) {
+                  window.ruutSDK.run({ websiteToken: TOKEN, baseUrl: BASE_URL });
+                  postStatus("widget_started");
+                } else {
+                  postStatus("sdk_not_ready");
+                }
+              };
+            } catch (e) {
+              postStatus("error", e.message);
+            }
+          }
+  
+          if (window.top !== window.self) {
+            console.log("[RUUT] Sandbox detected — safe mode.");
+            try { navigator.mediaDevices = undefined; } catch (_) {}
+          }
+  
+          runWidget();
+        })();
+      `;
 
-        // Disable restricted APIs in sandbox
-        if (window.top !== window.self) {
-          console.log("[RUUT] Sandbox detected — safe mode.");
-          try { navigator.mediaDevices = undefined; } catch (_) {}
-        }
-
-        runWidget();
-      })();
-    `;
-
-      // 💾 Store locally to inject into preview iframe
       setScript(sandboxSafeScript);
 
-      // Inject into Webflow Designer canvas (optional)
       if (window.webflow?.canvas) {
         await window.webflow.canvas.addNode({
           type: 'Embed',
@@ -554,95 +737,89 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
     }
   };
 
-  // ✅ Render preview — fully same-origin safe
   useEffect(() => {
     if (!iframeRef.current || !script) return;
 
-    const iframe = iframeRef.current;
+    const parentIframe = iframeRef.current;
+    parentIframe.src = 'about:blank';
 
-    // 🧠 Always write into a blank, same-origin iframe
-    iframe.src = 'about:blank';
-
-    // Wait until the blank document is ready before writing
-    iframe.onload = () => {
+    parentIframe.onload = () => {
       try {
-        const doc = iframe.contentDocument;
+        const doc = parentIframe.contentDocument;
         if (!doc) return;
 
+        // Parent iframe: safe and writable
         const html = `
-        <!DOCTYPE html>
-        <html>
-          <head>
-            <meta charset="UTF-8" />
-            <title>RUUT Widget Preview</title>
-            <style>
-              html, body {
-                margin: 0; padding: 0;
-                width: 100%; height: 100%;
-                background: #fff;
-                display: flex; justify-content: center; align-items: center;
-              }
-              #ruut-container { width: 100%; height: 100%; position: relative; }
-              #loading {
-                position: absolute; font-family: sans-serif;
-                font-size: 14px; color: #666; animation: blink 1.5s infinite;
-              }
-              @keyframes blink { 50% { opacity: 0.4; } }
-            </style>
-          </head>
-          <body>
-            <div id="ruut-container">
-              <div id="loading">Loading widget…</div>
-            </div>
-          </body>
-        </html>
-      `;
+          <!DOCTYPE html>
+          <html>
+            <head>
+              <meta charset="UTF-8" />
+              <title>RUUT Widget Container</title>
+              <style>
+                html, body {
+                  margin: 0;
+                  padding: 0;
+                  width: 100%;
+                  height: 100%;
+                  background: #fff;
+                  display: flex;
+                  justify-content: center;
+                  align-items: center;
+                  overflow: hidden;
+                }
+                #wrapper {
+                  width: 100%;
+                  height: 100%;
+                  position: relative;
+                  border: none;
+                }
+                #child-frame {
+                  width: 100%;
+                  height: 100%;
+                  border: none;
+                  display: block;
+                }
+              </style>
+            </head>
+            <body>
+              <div id="wrapper">
+                <iframe
+                  id="child-frame"
+                  src="https://app.ruut.chat"
+                  sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+                ></iframe>
+              </div>
+            </body>
+          </html>
+        `;
 
+        // Write into parent iframe
         doc.open();
         doc.write(html);
         doc.close();
 
+        // Optionally inject the widget bootstrap script into parent frame
         const injectedScript = doc.createElement('script');
         injectedScript.textContent = script;
         doc.body.appendChild(injectedScript);
 
-        // Listen for messages from the parent
-        window.addEventListener('message', (event) => {
-          if (event.origin !== 'https://ruutchatty.vercel.app') return;
-          console.log('📨 Message from parent:', event.data);
-
-          if (event.data.action === 'startRotation') {
-            // Do something with the data
-            startCubeRotation(event.data.speed);
-          }
-        });
-
-        // Send a message back to the parent
-        window.parent.postMessage({ status: 'rotationStarted' }, 'https://ruutchatty.vercel.app');
-
-        // Safe listener in parent for sandbox postMessages
+        // 💬 Message listener: child → parent (inside parent iframe)
         window.addEventListener('message', (event) => {
           if (event.data?.source === 'ruut-widget') {
             console.log('[RUUT widget event]', event.data);
           }
         });
 
-        // Listen for messages from the iframe
-        window.addEventListener('message', (event) => {
-          if (event.origin !== 'https://rotating-cube-demo-app.vercel.app') return;
-          console.log('📩 Message from child:', event.data);
-        });
-
-        // Example: send a message to the iframe
-        function sendMessageToChild() {
-          iframeRef.current.contentWindow.postMessage(
-            { action: 'startRotation', speed: 2 },
-            'https://rotating-cube-demo-app.vercel.app'
+        // 🔄 Example: parent sends a message to child
+        const childFrame = doc.getElementById('child-frame');
+        if (childFrame && childFrame.contentWindow) {
+          childFrame.contentWindow.postMessage(
+            { action: 'init_widget', message: 'Parent iframe loaded' },
+            'https://app.ruut.chat'
           );
         }
-        sendMessageToChild();
       } catch (err) {
-        console.error('⚠️ Sandbox injection failed:', err);
+        console.error('⚠️ Parent iframe injection failed:', err);
       }
     };
   }, [script]);
