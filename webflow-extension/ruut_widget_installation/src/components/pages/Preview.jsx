@@ -66,7 +66,7 @@ function Preview({ isOpen, onClose }) {
                       var launcherContainer = document.querySelector("div"); 
                       var launcher = launcherContainer.querySelectorAll("button")[0];
                       console.log("LAUNCHER", launcher) 
-                      
+                      console.log('widget:', ${widgetScript});
                       if (launcher) {
                         launcher.click();
                         console.log("Widget auto-clicked");
