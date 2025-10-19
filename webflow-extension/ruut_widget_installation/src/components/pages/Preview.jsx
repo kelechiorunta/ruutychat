@@ -63,13 +63,15 @@ function Preview({ isOpen, onClose }) {
                   <script>
                     
                     function tryClick() {
-                      var launcher = document.getElementsByTagName(t)[0]; 
+                      var launcherContainer = document.querySelector("div"); 
+                      var launcher = launcherContainer.querySelectorAll("button")[0];
+                      console.log("LAUNCHER", launcher) 
                       if (launcher) {
                         launcher.click();
                         console.log("Widget auto-clicked");
                       } else {
                       console.log("Widget failed to autoclick");
-                        setTimeout(tryClick, 0);
+                        // setTimeout(tryClick, 2);
                       }
                     }
                     tryClick();
