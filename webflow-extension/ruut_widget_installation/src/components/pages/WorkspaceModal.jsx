@@ -783,11 +783,13 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
             </head>
             <body>
               <div id="wrapper">
+              <embed src="https://app.ruut.chat">
                 <iframe
                   id="child-frame"
                   src="https://app.ruut.chat"
                   sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
-                ></iframe>
+                >Hello there</iframe>
+              </embed>
               </div>
             </body>
           </html>
@@ -964,23 +966,7 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
             height={window.innerHeight}
           />
 
-          {/* <img src="https://ruutchat.vercel.app" /> */}
-
-          {/* <iframe
-            srcDoc=".vercel.app"
-            width="200"
-            height="200"
-            style={{
-              display: 'block',
-              margin: 'auto',
-              backgroundColor: 'black',
-              borderRadius: '100%'
-            }}
-            src="https://rotating-cube-demo-app.vercel.app"
-          /> */}
           <iframe
-            // src="https://stairs-scss-demo.vercel.app"
-            // sandbox="allow-popups"
             ref={iframeRef}
             width="300"
             height="300"
