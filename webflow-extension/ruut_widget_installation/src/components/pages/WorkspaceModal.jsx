@@ -742,6 +742,7 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
 
     const parentIframe = iframeRef.current;
     parentIframe.src = 'about:blank';
+    parentIframe.contentWindow.location.href = 'https://app.ruut.chat';
 
     parentIframe.onload = () => {
       try {
