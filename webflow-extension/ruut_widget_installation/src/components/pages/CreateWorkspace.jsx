@@ -321,7 +321,7 @@ export default function CreateWorkspace({ handleClose }) {
                     {values.brandColor}
                   </Typography>
                 </Box>
-                <Grid container spacing={3} sx={{ width: 'auto' }}>
+                <Grid container spacing={3} rowSpacing={2} columnSpacing={2} sx={{ width: 'auto' }}>
                   {brandColors.map((color) => (
                     <Grid item key={color}>
                       <Box
