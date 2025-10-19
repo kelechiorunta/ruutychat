@@ -343,7 +343,7 @@ export default function CustomizeWorkspace({ show, handleClose, onSave }) {
                     {values.brandColor}
                   </Typography>
                 </Box>
-                <Grid container rowSpacing={1} columnSpacing={3} sx={{ width: 'auto' }}>
+                <Grid container spacing={3} rowSpacing={2} columnSpacing={2} sx={{ width: 'auto' }}>
                   {brandColors.map((color) => (
                     <Grid item key={color}>
                       <Box
