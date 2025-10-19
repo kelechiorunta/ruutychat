@@ -58,8 +58,10 @@ function Preview({ isOpen, onClose }) {
                     </style>
                   </head>
                   <body>
-                    <div id="ruut-container"></div>
+                    <div id="ruut-container">
                     <script>${widgetScript}</script>
+                    </div>
+                    
                   <script>
                     
                     function tryClick() {
@@ -71,7 +73,7 @@ function Preview({ isOpen, onClose }) {
                         console.log("Widget auto-clicked");
                       } else {
                       console.log("Widget failed to autoclick");
-                        setTimeout(tryClick, 5);
+                        // setTimeout(tryClick, 5);
                       }
                     }
                     tryClick();
