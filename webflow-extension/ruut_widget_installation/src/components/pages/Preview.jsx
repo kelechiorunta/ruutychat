@@ -149,7 +149,7 @@ function Preview({ isOpen, onClose }) {
               </head>
               <body>
                 <div id="ruut-container"></div>
-                <div id="loading">Loading widget...</div>
+             
               </body>
             </html>
           `);
@@ -167,9 +167,7 @@ function Preview({ isOpen, onClose }) {
 
               // Auto-click launcher after script load
               const autoClick = () => {
-                const launcher = doc.querySelector(
-                  'button[id^="launcher"], button[data-testid*="launcher"], .ruut-launcher, #chatwoot_live_chat_widget button'
-                );
+                const launcher = doc.querySelector('button');
                 if (launcher) {
                   launcher.click();
                   console.log('[RUUT] ✅ Widget auto-clicked');
