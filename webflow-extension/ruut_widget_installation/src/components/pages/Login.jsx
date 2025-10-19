@@ -84,7 +84,7 @@ const Login = () => {
                     pauseOnHover: true,
                     draggable: true
                   });
-                  navigate('/#/oauth-callback');
+                  navigate('/oauth-callback');
                 } else {
                   toast.success(`Redirecting to OAuth...`, {
                     position: 'top-right',

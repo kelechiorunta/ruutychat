@@ -459,6 +459,7 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
   // }, [script]);
 
   // Embed the widget on Webflow site — cross-domain safe version
+  // ✅ Handle Embed - Safe, cross-origin proof
   const handleEmbed = async (id) => {
     try {
       const response = await fetch(`${process.env.API_BASE}/webflow/workspace/${id}`, {
@@ -496,7 +497,7 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
         const BASE_URL = "https://app.ruut.chat";
         const TOKEN = "${data.website_token || 'pvoRCdKr8Foyv4iTGjKAUzgu'}";
 
-        // 🔒 Use postMessage instead of touching cross-origin iframe directly
+        // 🔒 postMessage helper
         function postStatus(status, details) {
           try {
             window.parent.postMessage({ source: 'ruut-widget', status, details }, '*');
@@ -505,13 +506,13 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
 
         function runWidget() {
           try {
-            const g = document.createElement("script");
-            g.src = BASE_URL + "/packs/js/sdk.js";
-            g.defer = true;
-            g.async = true;
-            document.head.appendChild(g);
+            const script = document.createElement("script");
+            script.src = BASE_URL + "/packs/js/sdk.js";
+            script.defer = true;
+            script.async = true;
+            document.head.appendChild(script);
 
-            g.onload = function() {
+            script.onload = function() {
               postStatus("sdk_loaded");
               if (window.ruutSDK && window.ruutSDK.run) {
                 window.ruutSDK.run({ websiteToken: TOKEN, baseUrl: BASE_URL });
@@ -528,16 +529,17 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
         // Disable restricted APIs in sandbox
         if (window.top !== window.self) {
           console.log("[RUUT] Sandbox detected — safe mode.");
-          navigator.mediaDevices = undefined;
+          try { navigator.mediaDevices = undefined; } catch (_) {}
         }
 
         runWidget();
       })();
     `;
 
-      // Inject into Webflow Embed
+      // 💾 Store locally to inject into preview iframe
       setScript(sandboxSafeScript);
 
+      // Inject into Webflow Designer canvas (optional)
       if (window.webflow?.canvas) {
         await window.webflow.canvas.addNode({
           type: 'Embed',
@@ -552,55 +554,68 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
     }
   };
 
-  // 🧩 Render preview inside iframeRef — no cross-document access
+  // ✅ Render preview — fully same-origin safe
   useEffect(() => {
     if (!iframeRef.current || !script) return;
+
     const iframe = iframeRef.current;
-    const doc = iframe.contentDocument || iframe.contentWindow.document;
 
-    const html = `
-    <!DOCTYPE html>
-    <html>
-      <head>
-        <meta charset="UTF-8" />
-        <title>RUUT Widget Preview</title>
-        <style>
-          html, body {
-            margin: 0; padding: 0;
-            width: 100%; height: 100%;
-            background: #fff;
-            display: flex; justify-content: center; align-items: center;
+    // 🧠 Always write into a blank, same-origin iframe
+    iframe.src = 'about:blank';
+
+    // Wait until the blank document is ready before writing
+    iframe.onload = () => {
+      try {
+        const doc = iframe.contentDocument;
+        if (!doc) return;
+
+        const html = `
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <meta charset="UTF-8" />
+            <title>RUUT Widget Preview</title>
+            <style>
+              html, body {
+                margin: 0; padding: 0;
+                width: 100%; height: 100%;
+                background: #fff;
+                display: flex; justify-content: center; align-items: center;
+              }
+              #ruut-container { width: 100%; height: 100%; position: relative; }
+              #loading {
+                position: absolute; font-family: sans-serif;
+                font-size: 14px; color: #666; animation: blink 1.5s infinite;
+              }
+              @keyframes blink { 50% { opacity: 0.4; } }
+            </style>
+          </head>
+          <body>
+            <div id="ruut-container">
+              <div id="loading">Loading widget…</div>
+            </div>
+          </body>
+        </html>
+      `;
+
+        doc.open();
+        doc.write(html);
+        doc.close();
+
+        const injectedScript = doc.createElement('script');
+        injectedScript.textContent = script;
+        doc.body.appendChild(injectedScript);
+
+        // Safe listener in parent for sandbox postMessages
+        window.addEventListener('message', (event) => {
+          if (event.data?.source === 'ruut-widget') {
+            console.log('[RUUT widget event]', event.data);
           }
-          #ruut-container { width: 100%; height: 100%; position: relative; }
-          #loading {
-            position: absolute; font-family: sans-serif;
-            font-size: 14px; color: #666; animation: blink 1.5s infinite;
-          }
-          @keyframes blink { 50% { opacity: 0.4; } }
-        </style>
-      </head>
-      <body>
-        <div id="ruut-container">
-          <div id="loading">Loading widget…</div>
-        </div>
-      </body>
-    </html>
-  `;
-
-    doc.open();
-    doc.write(html);
-    doc.close();
-
-    const injectedScript = doc.createElement('script');
-    injectedScript.textContent = script;
-    doc.body.appendChild(injectedScript);
-
-    // Listen for sandbox events from inside the widget
-    window.addEventListener('message', (event) => {
-      if (event.data?.source === 'ruut-widget') {
-        console.log('[RUUT widget event]', event.data);
+        });
+      } catch (err) {
+        console.error('⚠️ Sandbox injection failed:', err);
       }
-    });
+    };
   }, [script]);
 
   return (

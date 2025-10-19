@@ -206,7 +206,7 @@ export const authenticateRuutToken = async (req, res) => {
     if (!ruut_token || !ruut_accessToken || !accountId) {
       console.log('No token found. Redirecting to Login screen...');
       // Redirect to Login UI
-      return res.redirect('https://ruutchatty.vercel.app/#/login');
+      return res.redirect('https://ruutchatty.vercel.app/login');
       //return res.redirect(`http://localhost:1337/#/login`);
     }
 
