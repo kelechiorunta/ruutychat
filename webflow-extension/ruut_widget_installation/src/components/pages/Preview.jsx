@@ -59,9 +59,9 @@ function Preview({ isOpen, onClose }) {
                   </head>
                   <body>
                     <div id="ruut-container">
-                    <script>${widgetScript}</script>
-                    </div>
                     
+                    </div>
+                    <script>${widgetScript}</script>
                   <script>
                     
                     function tryClick() {
