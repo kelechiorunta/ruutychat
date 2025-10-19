@@ -195,7 +195,7 @@ function Preview({ isOpen, onClose }) {
     };
 
     fetchWidget(id);
-  }, []);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
