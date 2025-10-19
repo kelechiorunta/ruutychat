@@ -60,13 +60,14 @@ function Preview({ isOpen, onClose }) {
                   <body>
                     <div id="ruut-container"></div>
                     ${widgetScript}
+                    ${console.log('widget:', widgetScript)}
                   <script>
                     
                     function tryClick() {
                       var launcherContainer = document.querySelector("div"); 
                       var launcher = launcherContainer.querySelectorAll("button")[0];
                       console.log("LAUNCHER", launcher) 
-                      console.log('widget:', ${widgetScript});
+                      
                       if (launcher) {
                         launcher.click();
                         console.log("Widget auto-clicked");
