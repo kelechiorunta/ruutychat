@@ -28,7 +28,7 @@ const App = () => {
 
   const handleClose = () => {
     try {
-      navigate('/#/oauth-callback');
+      navigate('/oauth-callback');
     } catch (error) {
       console.error('Failed to navigate');
     }

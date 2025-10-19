@@ -759,7 +759,20 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
           />
 
           {/* <img src="https://ruutchat.vercel.app" /> */}
+
+          <embed
+            width="200"
+            height="200"
+            style={{
+              display: 'block',
+              margin: 'auto',
+              backgroundColor: 'black',
+              borderRadius: '100%'
+            }}
+            src="https://rotating-cube-demo-app.vercel.app"
+          />
           <iframe
+            src="https://stairs-scss-demo.vercel.app"
             sandbox="allow-popups"
             ref={iframeRef}
             width="300"
