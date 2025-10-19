@@ -112,7 +112,6 @@ function Preview({ isOpen, onClose }) {
 
         // 🧼 Clean and extract raw script
         let widgetScript = data.web_widget_script.replace(/\\n/g, '\n').replace(/\\"/g, '"').trim();
-
         const match = widgetScript.match(/<script[^>]*>([\s\S]*?)<\/script>/i);
         const extractedScript = match ? match[1].trim() : widgetScript;
 
@@ -121,9 +120,6 @@ function Preview({ isOpen, onClose }) {
         // 🧱 Inject into iframe safely
         if (iframeRef.current && isOpen) {
           const iframe = iframeRef.current;
-          const doc = iframe.contentDocument || iframe.contentWindow.document;
-
-          // Always start from a clean, same-origin blank page
           iframe.src = 'about:blank';
 
           iframe.onload = () => {
@@ -131,7 +127,7 @@ function Preview({ isOpen, onClose }) {
               const doc = iframe.contentDocument;
               if (!doc) return;
 
-              // Build iframe HTML shell
+              // Build iframe shell
               const html = `
                 <!DOCTYPE html>
                 <html>
@@ -165,42 +161,38 @@ function Preview({ isOpen, onClose }) {
               doc.write(html);
               doc.close();
 
-              // 🧠 Inject new script that loads RUUT SDK (from extractedScript)
+              // 🧠 Inject widget script + direct run
               const loader = doc.createElement('script');
               loader.type = 'text/javascript';
-
-              // We embed the extracted SDK init logic dynamically here:
               loader.innerHTML = `
                 (function() {
                   try {
                     ${extractedScript}
   
-                    // Auto-click widget launcher once it's mounted
-                    function tryAutoClick() {
-                      const launcher = document.querySelector('button[id^="launcher"], .woot-widget-bubble, #chatwoot_live_chat_widget button');
-                      if (launcher) {
-                        launcher.click();
-                        console.log("[RUUT] ✅ Widget auto-clicked");
+                    // 👇 Run SDK after load, then open widget directly
+                    const openWidget = () => {
+                      if (window.ruutSDK && typeof window.ruutSDK.toggle === 'function') {
+                        window.ruutSDK.toggle(); // Open immediately
+                        console.log("[RUUT] ✅ Widget opened via SDK.toggle()");
                       } else {
-                        console.log("[RUUT] ⏳ Waiting for launcher...");
-                        setTimeout(tryAutoClick, 1000);
+                        console.log("[RUUT] ⏳ SDK not ready yet...");
+                        setTimeout(openWidget, 1000);
                       }
-                    }
+                    };
   
-                    // Wait a bit for SDK load
-                    setTimeout(tryAutoClick, 2500);
+                    // Delay to ensure script load
+                    setTimeout(openWidget, 2500);
   
                   } catch (err) {
                     console.error("[RUUT] ❌ Widget script error:", err);
                   }
                 })();
               `;
-
               doc.body.appendChild(loader);
 
               console.log('[RUUT] 🚀 Widget script injected & executing.');
 
-              // 🔁 Listen for sandbox messages for debugging
+              // 🔁 Listen for iframe messages
               window.addEventListener('message', (event) => {
                 console.log('[RUUT] 📨 Message from iframe:', event.data);
               });
