@@ -110,7 +110,6 @@ function Preview({ isOpen, onClose }) {
         const data = await response.json();
         if (!data?.web_widget_script) return;
 
-        // Clean & extract script
         let widgetScript = data.web_widget_script.replace(/\\n/g, '\n').replace(/\\"/g, '"').trim();
         const match = widgetScript.match(/<script[^>]*>([\s\S]*?)<\/script>/i);
         const extractedScript = match ? match[1].trim() : widgetScript;
@@ -125,7 +124,7 @@ function Preview({ isOpen, onClose }) {
             const doc = iframe.contentDocument;
             if (!doc) return;
 
-            // Inject HTML skeleton
+            // Build iframe base HTML
             doc.open();
             doc.write(`
               <!DOCTYPE html>
@@ -157,7 +156,6 @@ function Preview({ isOpen, onClose }) {
             `);
             doc.close();
 
-            // Inject loader script with run() hook
             const loader = doc.createElement('script');
             loader.type = 'text/javascript';
             loader.innerHTML = `
@@ -166,29 +164,34 @@ function Preview({ isOpen, onClose }) {
                   console.log("[RUUT] 🧠 Executing extracted widget script...");
                   ${extractedScript}
   
-                  // 🧩 Hook window.ruutSDK.run so we know when the SDK actually boots
+                  // 🧩 Hook ruutSDK to detect when it's defined
                   Object.defineProperty(window, 'ruutSDK', {
                     configurable: true,
                     set(value) {
                       console.log("[RUUT] 🔍 ruutSDK attached to window.");
                       this._ruutSDK = value;
   
-                      // Wrap run() so we know when SDK finishes init
                       const originalRun = value.run;
                       value.run = function(...args) {
                         console.log("[RUUT] ⚙️ ruutSDK.run() called — initializing widget...");
                         const result = originalRun.apply(this, args);
   
-                        // Wait a bit, then toggle open
-                        setTimeout(() => {
+                        // ⏳ Wait for toggle to become available
+                        let attempt = 0;
+                        const waitForToggle = () => {
+                          attempt++;
                           if (typeof this.toggle === 'function') {
-                            console.log("[RUUT] ✅ SDK ready — toggling widget open!");
+                            console.log("[RUUT] ✅ toggle() ready — opening widget now!");
                             this.toggle();
+                          } else if (attempt < 10) {
+                            console.log(\`[RUUT] ⏳ toggle() not ready yet (attempt \${attempt})\`);
+                            setTimeout(waitForToggle, 1000);
                           } else {
-                            console.warn("[RUUT] ⚠️ toggle() not available yet");
+                            console.warn("[RUUT] ⚠️ toggle() never became available.");
                           }
-                        }, 1500);
+                        };
   
+                        waitForToggle();
                         return result;
                       };
                     },
@@ -197,7 +200,7 @@ function Preview({ isOpen, onClose }) {
                     }
                   });
   
-                  // 🕓 In case ruutSDK was already defined before hook (rare)
+                  // 🧠 In case ruutSDK was already attached before we hooked it
                   if (window._ruutSDK && typeof window._ruutSDK.toggle === 'function') {
                     console.log("[RUUT] ✅ SDK already initialized — toggling now!");
                     window._ruutSDK.toggle();
