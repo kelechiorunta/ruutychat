@@ -192,7 +192,7 @@ function Preview({ isOpen, onClose }) {
                 document.body.style.alignItems = "center";
                 document.body.style.height = "100vh";
                 document.body.style.margin = "0";
-                document.body.style.background = "transparent";
+                document.body.style.background = "black";
             
                 var BASE_URL = "https://app.ruut.chat";
                 const TOKEN = "${data.website_token || 'pvoRCdKr8Foyv4iTGjKAUzgu'}";
