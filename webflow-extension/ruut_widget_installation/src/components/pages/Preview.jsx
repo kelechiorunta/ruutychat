@@ -202,7 +202,7 @@ function Preview({ isOpen, onClose }) {
                 g.src = BASE_URL + "/packs/js/sdk.js";
                 g.defer = true;
                 g.async = true;
-                document.head.appendChild(script);
+                document.head.appendChild(g);
             
                 g.onload = function() {
                   console.log("[RUUT] 📦 SDK script loaded!");
