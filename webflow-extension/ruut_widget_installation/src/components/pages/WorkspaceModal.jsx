@@ -1019,50 +1019,58 @@ import { Button, Box, Typography, IconButton } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import Confetti from 'react-confetti';
 
-export default function WorkspaceModal({ workspaces, handleClose }) {
+export default function WorkspaceModal({ workspaces = [], handleClose }) {
   const [selected, setSelected] = useState(null);
   const [showConfetti, setShowConfetti] = useState(false);
   const iframeRef = useRef(null);
 
-  /** 🧩 Inject CodePen-style RUUT script globally when modal mounts **/
+  // ✅ Load Ruut SDK exactly as in CodePen
   useEffect(() => {
-    const SDK_ID = 'ruut-sdk-script';
     const BASE_URL = 'https://app.ruut.chat';
     const TOKEN = 'Ru9k9gfFJemtgfgQFRabgJMF';
+    const SDK_ID = 'ruut-sdk-script';
 
-    // Skip if already added
-    if (document.getElementById(SDK_ID)) return;
+    // Set window.ruutSettings before loading SDK
+    window.ruutSettings = {
+      position: 'right',
+      type: 'standard',
+      launcherTitle: 'Chat with us'
+    };
 
-    // Create and insert the script
-    const g = document.createElement('script');
-    g.id = SDK_ID;
-    g.src = `${BASE_URL}/packs/js/sdk.js`;
-    g.async = true;
-    g.defer = true;
+    // Prevent duplicate injection
+    if (document.getElementById(SDK_ID)) {
+      console.log('[RUUT] SDK already loaded');
+      return;
+    }
 
-    const firstScript = document.getElementsByTagName('script')[0];
-    firstScript.parentNode.insertBefore(g, firstScript);
+    const script = document.createElement('script');
+    script.id = SDK_ID;
+    script.src = `${BASE_URL}/packs/js/sdk.js`;
+    script.async = true;
+    script.defer = true;
 
-    g.onload = () => {
+    script.onload = () => {
       console.log('[RUUT] ✅ SDK loaded');
-      if (window.ruutSDK && typeof window.ruutSDK.run === 'function') {
+      if (window.ruutSDK?.run) {
         window.ruutSDK.run({ websiteToken: TOKEN, baseUrl: BASE_URL });
         console.log('[RUUT] ✅ ruutSDK.run() executed');
       } else {
-        console.warn('[RUUT] ⚠️ ruutSDK not ready yet');
+        console.warn('[RUUT] ⚠️ ruutSDK not found on window');
       }
     };
 
-    g.onerror = (err) => console.error('[RUUT] ❌ SDK failed to load', err);
+    script.onerror = (err) => console.error('[RUUT] ❌ Failed to load SDK', err);
 
+    // Inject script after body exists
+    document.body.appendChild(script);
+
+    // Cleanup on unmount
     return () => {
-      // Optional cleanup
       const existing = document.getElementById(SDK_ID);
-      if (existing) {
-        existing.remove();
-        console.log('[RUUT] 🧹 SDK script removed');
-      }
+      if (existing) existing.remove();
       delete window.ruutSDK;
+      delete window.ruutSettings;
+      console.log('[RUUT] 🧹 Cleaned up SDK');
     };
   }, []);
 
@@ -1195,25 +1203,11 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
           }}
         >
           <Confetti width={window.innerWidth} height={window.innerHeight} />
-          <iframe
-            ref={iframeRef}
-            width="300"
-            height="300"
-            title="Ruut Chat"
-            style={{
-              display: 'block',
-              margin: 'auto',
-              border: 'none',
-              background: 'black',
-              borderRadius: '50%'
-            }}
-          />
           <Typography variant="h6" marginY={2}>
             Live Chat Embedded!
           </Typography>
           <Typography style={{ color: '#6f7994' }} fontSize={14}>
-            Your workspace is created and attached to your website. Once you launch it, the live
-            chat widget will appear automatically.
+            The Ruut widget should now appear at the bottom-right of your screen.
           </Typography>
           <Button
             style={{ backgroundColor: '#a450e9', color: 'white', width: '80%' }}
