@@ -180,10 +180,10 @@ function Preview({ isOpen, onClose }) {
                   width: "90%",
                   height: "90%",
                   margin: "auto",
-                  // background: "white",
+                  background: "transparent",
                   borderRadius: "16px",
                   boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
-                  overflow: "hidden",
+                
                 });
             
                 // center it in body (iframe)
