@@ -158,46 +158,37 @@ function Preview({ isOpen, onClose }) {
             const loader = doc.createElement('script');
             loader.type = 'text/javascript';
             loader.innerHTML = `
-            (function() {
-              try {
-                console.log("[RUUT] 🧠 Executing extracted widget script...");
-                ${extractedScript}
-            
-                const inspectRuut = () => {
-                  if (window.$ruut) {
-                    console.log("[RUUT] 💡 $ruut detected:", window.$ruut);
-                    const keys = Object.keys(window.$ruut);
-                    console.log("[RUUT] 🧾 $ruut keys:", keys);
-            
-                    // Try printing deeper levels safely
-                    try {
-                      console.log("[RUUT] 🧩 $ruut structure:", JSON.stringify(window.$ruut, Object.getOwnPropertyNames(window.$ruut)));
-                    } catch(e) {
-                      console.log("[RUUT] (Cannot stringify full $ruut — likely has circular refs)");
-                    }
-            
-                    // If there's any function that looks like open/toggle/show, call it.
-                    const fn = keys.find(k => /open|toggle|show/i.test(k));
-                    if (fn && typeof window.$ruut[fn] === 'function') {
-                      console.log(\`[RUUT] 🚀 Found function '\${fn}' — calling it now...\`);
-                      window.$ruut[fn]();
-                    } else {
-                      console.log("[RUUT] ⚠️ No callable open/toggle/show function found on $ruut.");
-                    }
-                  } else {
-                    console.log("[RUUT] ⏳ $ruut not yet available, retrying...");
-                    setTimeout(inspectRuut, 1000);
-                  }
-                };
-            
-                // Wait a bit for ruutSDK.run() to finish setup
-                setTimeout(inspectRuut, 2000);
-            
-              } catch (err) {
-                console.error("[RUUT] ❌ Widget script error:", err);
-              }
-            })();
-            `;
+(function() {
+  try {
+    console.log("[RUUT] 🧠 Executing extracted widget script...");
+    ${extractedScript}
+
+    const waitForRuutReady = (attempt = 1) => {
+      if (window.$ruut) {
+        console.log(\`[RUUT] 💡 $ruut detected (attempt \${attempt}):\`, window.$ruut);
+        
+        // Wait until the widget fully loads
+        if (window.$ruut.hasLoaded && typeof window.$ruut.toggle === 'function') {
+          console.log("[RUUT] 🚀 Widget fully loaded — toggling open...");
+          window.$ruut.toggle();
+        } else {
+          console.log(\`[RUUT] ⏳ Widget initializing... hasLoaded=\${window.$ruut.hasLoaded}\`);
+          setTimeout(() => waitForRuutReady(attempt + 1), 1000);
+        }
+      } else {
+        console.log(\`[RUUT] 🕓 Waiting for $ruut to attach (attempt \${attempt})...\`);
+        setTimeout(() => waitForRuutReady(attempt + 1), 1000);
+      }
+    };
+
+    // Start checking after SDK likely runs
+    setTimeout(waitForRuutReady, 2000);
+
+  } catch (err) {
+    console.error("[RUUT] ❌ Widget script error:", err);
+  }
+})();
+`;
 
             doc.body.appendChild(loader);
 
