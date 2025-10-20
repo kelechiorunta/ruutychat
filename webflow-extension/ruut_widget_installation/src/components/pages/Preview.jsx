@@ -126,56 +126,56 @@ function Preview({ isOpen, onClose }) {
 
             doc.open();
             doc.write(`
-  <!DOCTYPE html>
-  <html>
-    <head>
-      <meta charset="UTF-8" />
-      <title>RUUT Widget Preview</title>
-      <style>
-        html, body {
-          margin: 0;
-          padding: 0;
-          width: 100%;
-          height: 100%;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          background: #f9f9f9;
-        }
-        #ruut-container {
-          width: 95%;
-          height: 95%;
-          max-width: 480px;
-          max-height: 700px;
-          border-radius: 16px;
-          box-shadow: 0 6px 24px rgba(0,0,0,0.15);
-          
-          overflow: auto;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          transition: all 0.3s ease;
-        }
-        #loader {
-          font-family: sans-serif;
-          color: #777;
-          font-size: 14px;
-          animation: pulse 1.5s infinite;
-        }
-        @keyframes pulse {
-          0% { opacity: 0.6; }
-          50% { opacity: 1; }
-          100% { opacity: 0.6; }
-        }
-      </style>
-    </head>
-    <body>
-      <div id="ruut-container">
-        <div id="loader">🌀 Loading widget...</div>
-      </div>
-    </body>
-  </html>
-`);
+            <!DOCTYPE html>
+            <html>
+              <head>
+                <meta charset="UTF-8" />
+                <title>RUUT Widget Preview</title>
+                <style>
+                  html, body {
+                    margin: 0;
+                    padding: 0;
+                    width: 100%;
+                    height: 100%;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    background: #f9f9f9;
+                  }
+                  #ruut-container {
+                    width: 95%;
+                    height: 95%;
+                    max-width: 480px;
+                    max-height: 700px;
+                    border-radius: 16px;
+                    box-shadow: 0 6px 24px rgba(0,0,0,0.15);
+                    
+                    overflow: auto;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    transition: all 0.3s ease;
+                  }
+                  #loader {
+                    font-family: sans-serif;
+                    color: #777;
+                    font-size: 14px;
+                    animation: pulse 1.5s infinite;
+                  }
+                  @keyframes pulse {
+                    0% { opacity: 0.6; }
+                    50% { opacity: 1; }
+                    100% { opacity: 0.6; }
+                  }
+                </style>
+              </head>
+              <body>
+                <div id="ruut-container">
+                  <div id="loader">🌀 Loading widget...</div>
+                </div>
+              </body>
+            </html>
+          `);
             doc.close();
 
             const loader = doc.createElement('script');
