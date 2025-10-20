@@ -201,7 +201,8 @@ function Preview({ isOpen, onClose }) {
               }
             })();
             `;
-
+            const container = doc.getElementById('ruut-container');
+            container.appendChild(loader);
             doc.body.appendChild(loader);
 
             console.log('[RUUT] 🚀 Widget script injected & executing.');
