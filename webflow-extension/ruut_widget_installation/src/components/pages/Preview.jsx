@@ -124,7 +124,6 @@ function Preview({ isOpen, onClose }) {
             const doc = iframe.contentDocument;
             if (!doc) return;
 
-            // Build iframe base HTML
             doc.open();
             doc.write(`
               <!DOCTYPE html>
@@ -164,7 +163,6 @@ function Preview({ isOpen, onClose }) {
                   console.log("[RUUT] 🧠 Executing extracted widget script...");
                   ${extractedScript}
   
-                  // 🧩 Hook ruutSDK to detect when it's defined
                   Object.defineProperty(window, 'ruutSDK', {
                     configurable: true,
                     set(value) {
@@ -176,22 +174,35 @@ function Preview({ isOpen, onClose }) {
                         console.log("[RUUT] ⚙️ ruutSDK.run() called — initializing widget...");
                         const result = originalRun.apply(this, args);
   
-                        // ⏳ Wait for toggle to become available
+                        // 🧠 Broader search for any usable trigger
                         let attempt = 0;
-                        const waitForToggle = () => {
+                        const tryTrigger = () => {
                           attempt++;
-                          if (typeof this.toggle === 'function') {
-                            console.log("[RUUT] ✅ toggle() ready — opening widget now!");
-                            this.toggle();
-                          } else if (attempt < 10) {
-                            console.log(\`[RUUT] ⏳ toggle() not ready yet (attempt \${attempt})\`);
-                            setTimeout(waitForToggle, 1000);
+                          const sdk = window._ruutSDK || window.ruutSDK;
+                          const launcher = document.querySelector('button[id^="launcher"], .woot-widget-bubble, #chatwoot_live_chat_widget button');
+  
+                          if (sdk?.toggle) {
+                            console.log("[RUUT] ✅ Found sdk.toggle() — running it...");
+                            sdk.toggle();
+                          } else if (sdk?.chatWidget?.toggle) {
+                            console.log("[RUUT] ✅ Found sdk.chatWidget.toggle() — running it...");
+                            sdk.chatWidget.toggle();
+                          } else if (typeof window.toggleChat === 'function') {
+                            console.log("[RUUT] ✅ Found window.toggleChat() — running it...");
+                            window.toggleChat();
+                          } else if (launcher) {
+                            console.log("[RUUT] ✅ Found launcher button — clicking it...");
+                            launcher.click();
+                          } else if (attempt < 15) {
+                            console.log(\`[RUUT] ⏳ No toggle or launcher yet (attempt \${attempt})\`);
+                            setTimeout(tryTrigger, 1000);
+                            return;
                           } else {
-                            console.warn("[RUUT] ⚠️ toggle() never became available.");
+                            console.warn("[RUUT] ⚠️ No toggle or launcher found after waiting.");
                           }
                         };
   
-                        waitForToggle();
+                        setTimeout(tryTrigger, 2000);
                         return result;
                       };
                     },
@@ -200,12 +211,6 @@ function Preview({ isOpen, onClose }) {
                     }
                   });
   
-                  // 🧠 In case ruutSDK was already attached before we hooked it
-                  if (window._ruutSDK && typeof window._ruutSDK.toggle === 'function') {
-                    console.log("[RUUT] ✅ SDK already initialized — toggling now!");
-                    window._ruutSDK.toggle();
-                  }
-  
                 } catch (err) {
                   console.error("[RUUT] ❌ Widget script error:", err);
                 }
@@ -213,7 +218,7 @@ function Preview({ isOpen, onClose }) {
             `;
             doc.body.appendChild(loader);
 
-            console.log('[RUUT] 🚀 Widget script injected & awaiting SDK init.');
+            console.log('[RUUT] 🚀 Widget script injected & executing.');
           };
         }
       } catch (error) {
