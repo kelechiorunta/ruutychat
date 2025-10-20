@@ -171,18 +171,28 @@ function Preview({ isOpen, onClose }) {
                   console.log("[RUUT] 🧩 Created #ruut-container dynamically");
                 }
             
-                // 🧱 Fit container fully inside iframe — no fixed positioning
+                // 🧱 Make it smaller & centered inside iframe
                 Object.assign(container.style, {
                   position: "relative",
-                  width: "100%",
-                  height: "100%",
                   display: "flex",
                   justifyContent: "center",
                   alignItems: "center",
-                  overflow: "hidden",
+                  width: "90%",
+                  height: "90%",
+                  margin: "auto",
                   background: "white",
-                  borderRadius: "12px",
+                  borderRadius: "16px",
+                  boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
+                  overflow: "hidden",
                 });
+            
+                // center it in body (iframe)
+                document.body.style.display = "flex";
+                document.body.style.justifyContent = "center";
+                document.body.style.alignItems = "center";
+                document.body.style.height = "100vh";
+                document.body.style.margin = "0";
+                document.body.style.background = "transparent";
             
                 var BASE_URL = "https://app.ruut.chat";
             
@@ -199,10 +209,10 @@ function Preview({ isOpen, onClose }) {
                     window.ruutSDK.run({
                       websiteToken: "Ru9k9gfFJemtgfgQFRabgJMF",
                       baseUrl: BASE_URL,
-                      target: "#ruut-container", // Mount inside this container
+                      target: "#ruut-container",
                     });
             
-                    // Wait until $ruut is ready, then open
+                    // Wait for $ruut then open
                     const checkRuut = (attempt = 1) => {
                       const ruut = window.$ruut;
                       if (ruut && typeof ruut.toggle === "function") {
