@@ -219,7 +219,7 @@ authRouter.post('/signin', (req, res, next) => {
 
       const authorizeUrl = WebflowClient.authorizeURL({
         clientId: process.env.WEBFLOW_CLIENT_ID,
-        redirectUri: 'https://ruutchat.vercel.app/webflow/oauth/callback',
+        redirectUri: 'https://ruutchatty.vercel.app/webflow/oauth/callback',
         scope: 'cms:read sites:read',
         state
       });
