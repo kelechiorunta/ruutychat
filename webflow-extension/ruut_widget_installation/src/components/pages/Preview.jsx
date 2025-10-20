@@ -158,64 +158,47 @@ function Preview({ isOpen, onClose }) {
             const loader = doc.createElement('script');
             loader.type = 'text/javascript';
             loader.innerHTML = `
-              (function() {
-                try {
-                  console.log("[RUUT] 🧠 Executing extracted widget script...");
-                  ${extractedScript}
-  
-                  Object.defineProperty(window, 'ruutSDK', {
-                    configurable: true,
-                    set(value) {
-                      console.log("[RUUT] 🔍 ruutSDK attached to window.");
-                      this._ruutSDK = value;
-  
-                      const originalRun = value.run;
-                      value.run = function(...args) {
-                        console.log("[RUUT] ⚙️ ruutSDK.run() called — initializing widget...");
-                        const result = originalRun.apply(this, args);
-  
-                        // 🧠 Broader search for any usable trigger
-                        let attempt = 0;
-                        const tryTrigger = () => {
-                          attempt++;
-                          const sdk = window._ruutSDK || window.ruutSDK;
-                          const launcher = document.querySelector('button[id^="launcher"], .woot-widget-bubble, #chatwoot_live_chat_widget button');
-  
-                          if (sdk?.toggle) {
-                            console.log("[RUUT] ✅ Found sdk.toggle() — running it...");
-                            sdk.toggle();
-                          } else if (sdk?.chatWidget?.toggle) {
-                            console.log("[RUUT] ✅ Found sdk.chatWidget.toggle() — running it...");
-                            sdk.chatWidget.toggle();
-                          } else if (typeof window.toggleChat === 'function') {
-                            console.log("[RUUT] ✅ Found window.toggleChat() — running it...");
-                            window.toggleChat();
-                          } else if (launcher) {
-                            console.log("[RUUT] ✅ Found launcher button — clicking it...");
-                            launcher.click();
-                          } else if (attempt < 15) {
-                            console.log(\`[RUUT] ⏳ No toggle or launcher yet (attempt \${attempt})\`);
-                            setTimeout(tryTrigger, 1000);
-                            return;
-                          } else {
-                            console.warn("[RUUT] ⚠️ No toggle or launcher found after waiting.");
-                          }
-                        };
-  
-                        setTimeout(tryTrigger, 2000);
-                        return result;
-                      };
-                    },
-                    get() {
-                      return this._ruutSDK;
-                    }
-                  });
-  
-                } catch (err) {
-                  console.error("[RUUT] ❌ Widget script error:", err);
-                }
-              })();
-            `;
+(function() {
+  try {
+    console.log("[RUUT] 🧠 Executing extracted widget script...");
+    ${extractedScript}
+
+    // 🕵️‍♂️ Inspect window for SDK clues every second for 10s
+    let attempt = 0;
+    const inspectWindow = () => {
+      attempt++;
+      const keys = Object.keys(window)
+        .filter(k => k.toLowerCase().includes('ruut') || k.toLowerCase().includes('sdk') || k.toLowerCase().includes('chat'))
+        .sort();
+      console.log(\`[RUUT] 🔍 Window keys (attempt \${attempt}):\`, keys);
+
+      if (attempt < 10) setTimeout(inspectWindow, 1000);
+      else console.log("[RUUT] 🧾 Final window snapshot:", keys);
+    };
+    setTimeout(inspectWindow, 1000);
+
+    // 🧩 Hook into ruutSDK if it appears
+    Object.defineProperty(window, 'ruutSDK', {
+      configurable: true,
+      set(value) {
+        console.log("[RUUT] 🧩 Detected ruutSDK assignment:", value);
+        this._ruutSDK = value;
+        setTimeout(() => {
+          console.log("[RUUT] 🧾 ruutSDK keys:", Object.keys(value || {}));
+          console.log("[RUUT] 🧾 Nested structure:", JSON.stringify(value, Object.getOwnPropertyNames(value)));
+        }, 3000);
+      },
+      get() {
+        return this._ruutSDK;
+      }
+    });
+
+  } catch (err) {
+    console.error("[RUUT] ❌ Widget script error:", err);
+  }
+})();
+`;
+
             doc.body.appendChild(loader);
 
             console.log('[RUUT] 🚀 Widget script injected & executing.');
