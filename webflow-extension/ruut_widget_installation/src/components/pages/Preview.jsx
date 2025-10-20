@@ -158,46 +158,46 @@ function Preview({ isOpen, onClose }) {
             const loader = doc.createElement('script');
             loader.type = 'text/javascript';
             loader.innerHTML = `
-(function() {
-  try {
-    console.log("[RUUT] 🧠 Executing extracted widget script...");
-    ${extractedScript}
-
-    // 🕵️‍♂️ Inspect window for SDK clues every second for 10s
-    let attempt = 0;
-    const inspectWindow = () => {
-      attempt++;
-      const keys = Object.keys(window)
-        .filter(k => k.toLowerCase().includes('ruut') || k.toLowerCase().includes('sdk') || k.toLowerCase().includes('chat'))
-        .sort();
-      console.log(\`[RUUT] 🔍 Window keys (attempt \${attempt}):\`, keys);
-
-      if (attempt < 10) setTimeout(inspectWindow, 1000);
-      else console.log("[RUUT] 🧾 Final window snapshot:", keys);
-    };
-    setTimeout(inspectWindow, 1000);
-
-    // 🧩 Hook into ruutSDK if it appears
-    Object.defineProperty(window, 'ruutSDK', {
-      configurable: true,
-      set(value) {
-        console.log("[RUUT] 🧩 Detected ruutSDK assignment:", value);
-        this._ruutSDK = value;
-        setTimeout(() => {
-          console.log("[RUUT] 🧾 ruutSDK keys:", Object.keys(value || {}));
-          console.log("[RUUT] 🧾 Nested structure:", JSON.stringify(value, Object.getOwnPropertyNames(value)));
-        }, 3000);
-      },
-      get() {
-        return this._ruutSDK;
-      }
-    });
-
-  } catch (err) {
-    console.error("[RUUT] ❌ Widget script error:", err);
-  }
-})();
-`;
+            (function() {
+              try {
+                console.log("[RUUT] 🧠 Executing extracted widget script...");
+                ${extractedScript}
+            
+                const inspectRuut = () => {
+                  if (window.$ruut) {
+                    console.log("[RUUT] 💡 $ruut detected:", window.$ruut);
+                    const keys = Object.keys(window.$ruut);
+                    console.log("[RUUT] 🧾 $ruut keys:", keys);
+            
+                    // Try printing deeper levels safely
+                    try {
+                      console.log("[RUUT] 🧩 $ruut structure:", JSON.stringify(window.$ruut, Object.getOwnPropertyNames(window.$ruut)));
+                    } catch(e) {
+                      console.log("[RUUT] (Cannot stringify full $ruut — likely has circular refs)");
+                    }
+            
+                    // If there's any function that looks like open/toggle/show, call it.
+                    const fn = keys.find(k => /open|toggle|show/i.test(k));
+                    if (fn && typeof window.$ruut[fn] === 'function') {
+                      console.log(\`[RUUT] 🚀 Found function '\${fn}' — calling it now...\`);
+                      window.$ruut[fn]();
+                    } else {
+                      console.log("[RUUT] ⚠️ No callable open/toggle/show function found on $ruut.");
+                    }
+                  } else {
+                    console.log("[RUUT] ⏳ $ruut not yet available, retrying...");
+                    setTimeout(inspectRuut, 1000);
+                  }
+                };
+            
+                // Wait a bit for ruutSDK.run() to finish setup
+                setTimeout(inspectRuut, 2000);
+            
+              } catch (err) {
+                console.error("[RUUT] ❌ Widget script error:", err);
+              }
+            })();
+            `;
 
             doc.body.appendChild(loader);
 
