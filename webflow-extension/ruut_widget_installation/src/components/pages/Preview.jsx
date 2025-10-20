@@ -181,78 +181,85 @@ function Preview({ isOpen, onClose }) {
             const loader = doc.createElement('script');
             loader.type = 'text/javascript';
             loader.innerHTML = `
-            (function() {
-              try {
-                console.log("[RUUT] 🧠 Executing extracted widget script...");
-            
-                const container = document.getElementById("ruut-container");
-                const loaderEl = document.getElementById("loader");
-            
-                const BASE_URL = "https://app.ruut.chat";
-                const TOKEN = "${data.website_token || 'pvoRCdKr8Foyv4iTGjKAUzgu'}";
-            
-                // 🧩 Observe DOM mutations to track what SDK injects
-                const observer = new MutationObserver((mutations) => {
-                  for (const mutation of mutations) {
-                    mutation.addedNodes.forEach((node) => {
-                      if (node.tagName === "IFRAME") {
-                        console.log("[RUUT] 👀 Detected new IFRAME injected:", node);
-                        console.log("[RUUT] 📍 IFRAME src:", node.src);
-                      }
-                      if (node.id || node.className) {
-                        console.log("[RUUT] ➕ New node:", node.id || node.className, node);
-                      }
-                    });
-                  }
-                });
-                observer.observe(document.body, { childList: true, subtree: true });
-                console.log("[RUUT] 🔭 MutationObserver started — watching for widget DOM changes...");
-            
-                // Load the SDK
-                const sdk = document.createElement("script");
-                sdk.src = BASE_URL + "/packs/js/sdk.js";
-                sdk.async = true;
-                document.head.appendChild(sdk);
-            
-                sdk.onload = function() {
-                  console.log("[RUUT] 📦 SDK script loaded!");
-            
-                  if (window.ruutSDK && typeof window.ruutSDK.run === "function") {
-                    console.log("[RUUT] ⚙️ Running ruutSDK...");
-            
-                    // Run inside our container
-                    window.ruutSDK.run({
-                      websiteToken: TOKEN,
-                      baseUrl: BASE_URL,
-                      target: "#ruut-container"
-                    });
-            
-                    // Wait until the SDK attaches and $ruut is ready
-                    const checkRuut = (attempt = 1) => {
-                      const ruut = window.$ruut;
-                      if (ruut && typeof ruut.toggle === "function") {
-                        console.log("[RUUT] ✅ $ruut ready — toggling open inside container!");
-                        loaderEl.textContent = "✅ Widget Ready!";
-                        setTimeout(() => loaderEl.remove(), 400);
-                        ruut.toggle();
-                      } else {
-                        console.log(\`[RUUT] ⏳ Waiting for $ruut (attempt \${attempt})...\`);
-                        if (attempt < 25) setTimeout(() => checkRuut(attempt + 1), 1000);
-                        else loaderEl.textContent = "⚠️ Failed to load widget.";
-                      }
-                    };
-                    setTimeout(checkRuut, 1500);
-                  } else {
-                    console.error("[RUUT] ❌ SDK loaded but window.ruutSDK.run not found");
-                    loaderEl.textContent = "❌ SDK load error.";
-                  }
-                };
-            
-              } catch (err) {
-                console.error("[RUUT] ❌ Widget script error:", err);
-              }
-            })();
-            `;
+(function() {
+  try {
+    console.log("[RUUT] 🧠 Executing extracted widget script...");
+
+    const container = document.getElementById("ruut-container");
+    const loaderEl = document.getElementById("loader");
+
+    const BASE_URL = "https://app.ruut.chat";
+    const TOKEN = "${data.website_token || 'pvoRCdKr8Foyv4iTGjKAUzgu'}";
+
+    // 🧩 Observe DOM changes
+    const observer = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        mutation.addedNodes.forEach((node) => {
+          if (node.id || node.className) {
+            console.log("[RUUT] ➕ New node:", node.id || node.className, node);
+          }
+        });
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    console.log("[RUUT] 🔭 MutationObserver started — watching for widget DOM changes...");
+
+    // Load the SDK
+    const sdk = document.createElement("script");
+    sdk.src = BASE_URL + "/packs/js/sdk.js";
+    sdk.async = true;
+    document.head.appendChild(sdk);
+
+    sdk.onload = function() {
+      console.log("[RUUT] 📦 SDK script loaded!");
+
+      if (window.ruutSDK && typeof window.ruutSDK.run === "function") {
+        console.log("[RUUT] ⚙️ Running ruutSDK...");
+
+        // 🪄 Monkey-patch appendChild so SDK injects inside #ruut-container
+        const originalAppend = document.body.appendChild;
+        document.body.appendChild = function(el) {
+          if (el.id === "cw-widget-holder" || el.classList?.contains("woot-widget-holder")) {
+            console.log("[RUUT] 🎯 Redirecting widget mount to #ruut-container");
+            container.appendChild(el);
+            return el;
+          }
+          return originalAppend.call(document.body, el);
+        };
+
+        // Run the SDK
+        window.ruutSDK.run({
+          websiteToken: TOKEN,
+          baseUrl: BASE_URL,
+          target: "#ruut-container"
+        });
+
+        // Wait for $ruut and toggle
+        const checkRuut = (attempt = 1) => {
+          const ruut = window.$ruut;
+          if (ruut && typeof ruut.toggle === "function") {
+            console.log("[RUUT] ✅ $ruut ready — toggling open inside container!");
+            loaderEl.textContent = "✅ Widget Ready!";
+            setTimeout(() => loaderEl.remove(), 400);
+            ruut.toggle();
+          } else {
+            console.log(\`[RUUT] ⏳ Waiting for $ruut (attempt \${attempt})...\`);
+            if (attempt < 25) setTimeout(() => checkRuut(attempt + 1), 1000);
+            else loaderEl.textContent = "⚠️ Failed to load widget.";
+          }
+        };
+        setTimeout(checkRuut, 1500);
+      } else {
+        console.error("[RUUT] ❌ SDK loaded but window.ruutSDK.run not found");
+        loaderEl.textContent = "❌ SDK load error.";
+      }
+    };
+
+  } catch (err) {
+    console.error("[RUUT] ❌ Widget script error:", err);
+  }
+})();
+`;
 
             doc.body.appendChild(loader);
 
