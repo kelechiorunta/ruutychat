@@ -161,9 +161,34 @@ function Preview({ isOpen, onClose }) {
             (function() {
               try {
                 console.log("[RUUT] 🧠 Executing extracted widget script...");
-                
-                // Manually bootstrap the RUUT SDK
+            
+                // Ensure container exists
+                var container = document.getElementById("ruut-container");
+                if (!container) {
+                  container = document.createElement("div");
+                  container.id = "ruut-container";
+                  document.body.appendChild(container);
+                  console.log("[RUUT] 🧩 Created #ruut-container dynamically");
+                }
+            
+                // Style container to anchor the widget properly
+                Object.assign(container.style, {
+                  position: "fixed",
+                  bottom: "24px",
+                  right: "24px",
+                  width: "400px",
+                  height: "600px",
+                  zIndex: "999999",
+                  border: "none",
+                  overflow: "hidden",
+                  background: "white",
+                  borderRadius: "16px",
+                  boxShadow: "0 4px 16px rgba(0,0,0,0.2)",
+                });
+            
                 var BASE_URL = "https://app.ruut.chat";
+            
+                // Create script tag for SDK
                 var g = document.createElement("script");
                 g.src = BASE_URL + "/packs/js/sdk.js";
                 g.defer = true;
@@ -171,18 +196,19 @@ function Preview({ isOpen, onClose }) {
             
                 g.onload = function() {
                   console.log("[RUUT] 📦 SDK script loaded!");
-                  if (window.ruutSDK && typeof window.ruutSDK.run === 'function') {
+                  if (window.ruutSDK && typeof window.ruutSDK.run === "function") {
                     console.log("[RUUT] ⚙️ Running ruutSDK...");
                     window.ruutSDK.run({
                       websiteToken: "Ru9k9gfFJemtgfgQFRabgJMF",
-                      baseUrl: BASE_URL
+                      baseUrl: BASE_URL,
+                      target: "#ruut-container", // 🔥 Force mount inside this div
                     });
             
-                    // Wait for $ruut to initialize
+                    // Wait for the widget to be ready
                     const checkRuut = (attempt = 1) => {
                       const ruut = window.$ruut;
-                      if (ruut && typeof ruut.toggle === 'function') {
-                        console.log("[RUUT] ✅ $ruut ready — toggling open!");
+                      if (ruut && typeof ruut.toggle === "function") {
+                        console.log("[RUUT] ✅ $ruut ready — toggling open inside container!");
                         ruut.toggle();
                       } else {
                         console.log(\`[RUUT] ⏳ Waiting for $ruut (attempt \${attempt})...\`);
@@ -201,8 +227,7 @@ function Preview({ isOpen, onClose }) {
               }
             })();
             `;
-            const container = doc.getElementById('ruut-container');
-            container.appendChild(loader);
+
             doc.body.appendChild(loader);
 
             console.log('[RUUT] 🚀 Widget script injected & executing.');
