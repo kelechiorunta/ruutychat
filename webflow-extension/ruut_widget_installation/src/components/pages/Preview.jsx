@@ -140,7 +140,7 @@ function Preview({ isOpen, onClose }) {
           display: flex;
           justify-content: center;
           align-items: center;
-          
+          background: #f9f9f9;
         }
         #ruut-container {
           width: 95%;
@@ -150,7 +150,7 @@ function Preview({ isOpen, onClose }) {
           border-radius: 16px;
           box-shadow: 0 6px 24px rgba(0,0,0,0.15);
           
-          overflow: hidden;
+          overflow: auto;
           display: flex;
           justify-content: center;
           align-items: center;
