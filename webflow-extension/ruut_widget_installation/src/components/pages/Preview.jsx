@@ -192,7 +192,7 @@ function Preview({ isOpen, onClose }) {
                 document.body.style.alignItems = "center";
                 document.body.style.height = "100vh";
                 document.body.style.margin = "0";
-                document.body.style.background = "black";
+                document.body.style.background = "transparent";
             
                 var BASE_URL = "https://app.ruut.chat";
                 const TOKEN = "${data.website_token || 'pvoRCdKr8Foyv4iTGjKAUzgu'}";
@@ -202,6 +202,7 @@ function Preview({ isOpen, onClose }) {
                 g.src = BASE_URL + "/packs/js/sdk.js";
                 g.defer = true;
                 g.async = true;
+                document.head.appendChild(script);
             
                 g.onload = function() {
                   console.log("[RUUT] 📦 SDK script loaded!");
