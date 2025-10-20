@@ -30,47 +30,47 @@ const scopes = [
 
 // const scopes = ['sites:read', 'sites:write', 'cms:read', 'cms:write', 'authorized_user:read'];
 
-// export const proxyIframeSrc = async (req, res) => {
-//   try {
-//     const targetUrl = req.query.url;
-//     if (!targetUrl || !targetUrl.startsWith('https://app.ruut.chat')) {
-//       return res.status(400).json({ error: 'Invalid or missing target URL' });
-//     }
+export const proxyIframeSrc = async (req, res) => {
+  try {
+    const targetUrl = req.query.url;
+    if (!targetUrl || !targetUrl.startsWith('https://app.ruut.chat')) {
+      return res.status(400).json({ error: 'Invalid or missing target URL' });
+    }
 
-//     const upstream = await axios.get(targetUrl, {
-//       responseType: 'arraybuffer', // we need to inspect text if it's HTML
-//       headers: {
-//         'User-Agent': req.headers['user-agent'] || 'RUUT-Proxy',
-//         Accept: '*/*'
-//       },
-//       validateStatus: () => true
-//     });
+    const upstream = await axios.get(targetUrl, {
+      responseType: 'arraybuffer', // we need to inspect text if it's HTML
+      headers: {
+        'User-Agent': req.headers['user-agent'] || 'RUUT-Proxy',
+        Accept: '*/*'
+      },
+      validateStatus: () => true
+    });
 
-//     let contentType = upstream.headers['content-type'] || '';
+    let contentType = upstream.headers['content-type'] || '';
 
-//     // ✳️ Rewriting only for HTML responses
-//     if (contentType.includes('text/html')) {
-//       let html = upstream.data.toString('utf8');
-//       const base = 'https://app.ruut.chat';
+    // ✳️ Rewriting only for HTML responses
+    if (contentType.includes('text/html')) {
+      let html = upstream.data.toString('utf8');
+      const base = 'https://app.ruut.chat';
 
-//       // rewrite relative src/href URLs to proxied absolute ones
-//       html = html.replace(
-//         /(?<=\b(?:src|href)=["'])(\/[^"']+)/g,
-//         (path) => `/webflow/api/proxy?url=${encodeURIComponent(base + path)}`
-//       );
+      // rewrite relative src/href URLs to proxied absolute ones
+      html = html.replace(
+        /(?<=\b(?:src|href)=["'])(\/[^"']+)/g,
+        (path) => `/webflow/api/proxy?url=${encodeURIComponent(base + path)}`
+      );
 
-//       res.setHeader('Content-Type', 'text/html; charset=utf-8');
-//       return res.send(html);
-//     }
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.send(html);
+    }
 
-//     // For all other files (JS, CSS, images, etc.), just stream as-is
-//     res.setHeader('Content-Type', contentType);
-//     res.status(upstream.status).send(Buffer.from(upstream.data));
-//   } catch (err) {
-//     console.error('[RUUT Proxy Error]', err.message);
-//     res.status(500).json({ error: 'Proxy failed', details: err.message });
-//   }
-// };
+    // For all other files (JS, CSS, images, etc.), just stream as-is
+    res.setHeader('Content-Type', contentType);
+    res.status(upstream.status).send(Buffer.from(upstream.data));
+  } catch (err) {
+    console.error('[RUUT Proxy Error]', err.message);
+    res.status(500).json({ error: 'Proxy failed', details: err.message });
+  }
+};
 
 export const passportRedirect = async (req, res, next) => {
   req.session.user = req?.user;
