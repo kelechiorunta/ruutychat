@@ -85,7 +85,7 @@ const sessionOptions = {
   store: store,
   cookie: {
     secure: true, // Must be true in production
-    sameSite: 'none', // Required for cross-site
+    sameSite: 'None', // Required for cross-site
     httpOnly: true,
     maxAge: 1000 * 60 * 60 * 24 * 7 // 1 week
   }
