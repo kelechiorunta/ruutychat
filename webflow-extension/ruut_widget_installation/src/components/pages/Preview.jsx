@@ -158,37 +158,49 @@ function Preview({ isOpen, onClose }) {
             const loader = doc.createElement('script');
             loader.type = 'text/javascript';
             loader.innerHTML = `
-(function() {
-  try {
-    console.log("[RUUT] 🧠 Executing extracted widget script...");
-    ${extractedScript}
-
-    const waitForRuutReady = (attempt = 1) => {
-      if (window.$ruut) {
-        console.log(\`[RUUT] 💡 $ruut detected (attempt \${attempt}):\`, window.$ruut);
-        
-        // Wait until the widget fully loads
-        if (window.$ruut.hasLoaded && typeof window.$ruut.toggle === 'function') {
-          console.log("[RUUT] 🚀 Widget fully loaded — toggling open...");
-          window.$ruut.toggle();
-        } else {
-          console.log(\`[RUUT] ⏳ Widget initializing... hasLoaded=\${window.$ruut.hasLoaded}\`);
-          setTimeout(() => waitForRuutReady(attempt + 1), 1000);
-        }
-      } else {
-        console.log(\`[RUUT] 🕓 Waiting for $ruut to attach (attempt \${attempt})...\`);
-        setTimeout(() => waitForRuutReady(attempt + 1), 1000);
-      }
-    };
-
-    // Start checking after SDK likely runs
-    setTimeout(waitForRuutReady, 2000);
-
-  } catch (err) {
-    console.error("[RUUT] ❌ Widget script error:", err);
-  }
-})();
-`;
+            (function() {
+              try {
+                console.log("[RUUT] 🧠 Executing extracted widget script...");
+                
+                // Manually bootstrap the RUUT SDK
+                var BASE_URL = "https://app.ruut.chat";
+                var g = document.createElement("script");
+                g.src = BASE_URL + "/packs/js/sdk.js";
+                g.defer = true;
+                g.async = true;
+            
+                g.onload = function() {
+                  console.log("[RUUT] 📦 SDK script loaded!");
+                  if (window.ruutSDK && typeof window.ruutSDK.run === 'function') {
+                    console.log("[RUUT] ⚙️ Running ruutSDK...");
+                    window.ruutSDK.run({
+                      websiteToken: "Ru9k9gfFJemtgfgQFRabgJMF",
+                      baseUrl: BASE_URL
+                    });
+            
+                    // Wait for $ruut to initialize
+                    const checkRuut = (attempt = 1) => {
+                      const ruut = window.$ruut;
+                      if (ruut && typeof ruut.toggle === 'function') {
+                        console.log("[RUUT] ✅ $ruut ready — toggling open!");
+                        ruut.toggle();
+                      } else {
+                        console.log(\`[RUUT] ⏳ Waiting for $ruut (attempt \${attempt})...\`);
+                        if (attempt < 20) setTimeout(() => checkRuut(attempt + 1), 1000);
+                      }
+                    };
+                    setTimeout(checkRuut, 1500);
+                  } else {
+                    console.error("[RUUT] ❌ SDK loaded but window.ruutSDK.run not found");
+                  }
+                };
+            
+                document.body.appendChild(g);
+              } catch (err) {
+                console.error("[RUUT] ❌ Widget script error:", err);
+              }
+            })();
+            `;
 
             doc.body.appendChild(loader);
 
