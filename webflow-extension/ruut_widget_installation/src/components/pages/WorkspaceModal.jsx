@@ -738,94 +738,152 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
   };
 
   useEffect(() => {
-    if (!iframeRef.current || !script) return;
+    const SDK_ID = 'ruut-sdk-script';
+    const BASE_URL = 'https://app.ruut.chat';
+    const TOKEN = 'Ru9k9gfFJemtgfgQFRabgJMF';
 
-    const parentIframe = iframeRef.current;
-    parentIframe.src = 'about:blank';
-    parentIframe.contentWindow.location.href = 'https://app.ruut.chat';
+    // Avoid duplicate injection
+    if (document.getElementById(SDK_ID)) {
+      console.log('[RUUT] SDK already loaded, skipping re-injection');
+      return;
+    }
 
-    parentIframe.onload = () => {
-      try {
-        const doc = parentIframe.contentDocument;
-        if (!doc) return;
+    // Setup SDK settings BEFORE script loads
+    window.ruutSettings = {
+      position: 'right',
+      type: 'standard',
+      launcherTitle: 'Chat with us'
+    };
 
-        // Parent iframe: safe and writable
-        const html = `
-          <!DOCTYPE html>
-          <html>
-            <head>
-              <meta charset="UTF-8" />
-              <title>RUUT Widget Container</title>
-              <style>
-                html, body {
-                  margin: 0;
-                  padding: 0;
-                  width: 100%;
-                  height: 100%;
-                  background: #fff;
-                  display: flex;
-                  justify-content: center;
-                  align-items: center;
-                  overflow: hidden;
-                }
-                #wrapper {
-                  width: 100%;
-                  height: 100%;
-                  position: relative;
-                  border: none;
-                }
-                #child-frame {
-                  width: 100%;
-                  height: 100%;
-                  border: none;
-                  display: block;
-                }
-              </style>
-            </head>
-            <body>
-              <div id="wrapper">
-              <embed src="https://app.ruut.chat">
-                <iframe
-                  id="child-frame"
-                  src="https://app.ruut.chat"
-                  sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
-                >Hello there</iframe>
-              </embed>
-              </div>
-            </body>
-          </html>
-        `;
+    // Create SDK <script> tag
+    const script = document.createElement('script');
+    script.id = SDK_ID;
+    script.src = `${BASE_URL}/packs/js/sdk.js`;
+    script.async = true;
+    script.defer = true;
 
-        // Write into parent iframe
-        doc.open();
-        doc.write(html);
-        doc.close();
-
-        // Optionally inject the widget bootstrap script into parent frame
-        const injectedScript = doc.createElement('script');
-        injectedScript.textContent = script;
-        doc.body.appendChild(injectedScript);
-
-        // 💬 Message listener: child → parent (inside parent iframe)
-        window.addEventListener('message', (event) => {
-          if (event.data?.source === 'ruut-widget') {
-            console.log('[RUUT widget event]', event.data);
-          }
+    // Define script load handler
+    script.onload = () => {
+      console.log('[RUUT] SDK loaded successfully');
+      if (window.ruutSDK && typeof window.ruutSDK.run === 'function') {
+        window.ruutSDK.run({
+          websiteToken: TOKEN,
+          baseUrl: BASE_URL
         });
-
-        // 🔄 Example: parent sends a message to child
-        const childFrame = doc.getElementById('child-frame');
-        if (childFrame && childFrame.contentWindow) {
-          childFrame.contentWindow.postMessage(
-            { action: 'init_widget', message: 'Parent iframe loaded' },
-            'https://app.ruut.chat'
-          );
-        }
-      } catch (err) {
-        console.error('⚠️ Parent iframe injection failed:', err);
+      } else {
+        console.warn('[RUUT] SDK object not available yet');
       }
     };
-  }, [script]);
+
+    script.onerror = (e) => {
+      console.error('[RUUT] Failed to load SDK:', e);
+    };
+
+    // Append to <body>
+    document.body.appendChild(script);
+
+    // Cleanup on unmount or modal close
+    return () => {
+      const existing = document.getElementById(SDK_ID);
+      if (existing) {
+        console.log('[RUUT] Cleaning up SDK script');
+        existing.remove();
+      }
+      // Optionally clear window globals
+      delete window.ruutSDK;
+      delete window.ruutSettings;
+    };
+  }, []);
+
+  // useEffect(() => {
+  //   if (!iframeRef.current || !script) return;
+
+  //   const parentIframe = iframeRef.current;
+  //   parentIframe.src = 'about:blank';
+  //   parentIframe.contentWindow.location.href = 'https://app.ruut.chat';
+
+  //   parentIframe.onload = () => {
+  //     try {
+  //       const doc = parentIframe.contentDocument;
+  //       if (!doc) return;
+
+  //       // Parent iframe: safe and writable
+  //       const html = `
+  //         <!DOCTYPE html>
+  //         <html>
+  //           <head>
+  //             <meta charset="UTF-8" />
+  //             <title>RUUT Widget Container</title>
+  //             <style>
+  //               html, body {
+  //                 margin: 0;
+  //                 padding: 0;
+  //                 width: 100%;
+  //                 height: 100%;
+  //                 background: #fff;
+  //                 display: flex;
+  //                 justify-content: center;
+  //                 align-items: center;
+  //                 overflow: hidden;
+  //               }
+  //               #wrapper {
+  //                 width: 100%;
+  //                 height: 100%;
+  //                 position: relative;
+  //                 border: none;
+  //               }
+  //               #child-frame {
+  //                 width: 100%;
+  //                 height: 100%;
+  //                 border: none;
+  //                 display: block;
+  //               }
+  //             </style>
+  //           </head>
+  //           <body>
+  //             <div id="wrapper">
+  //             <embed src="https://app.ruut.chat">
+  //               <iframe
+  //                 id="child-frame"
+  //                 src="https://app.ruut.chat"
+  //                 sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+  //               >Hello there</iframe>
+  //             </embed>
+  //             </div>
+  //           </body>
+  //         </html>
+  //       `;
+
+  //       // Write into parent iframe
+  //       doc.open();
+  //       doc.write(html);
+  //       doc.close();
+
+  //       // Optionally inject the widget bootstrap script into parent frame
+  //       const injectedScript = doc.createElement('script');
+  //       injectedScript.textContent = script;
+  //       doc.body.appendChild(injectedScript);
+
+  //       // 💬 Message listener: child → parent (inside parent iframe)
+  //       window.addEventListener('message', (event) => {
+  //         if (event.data?.source === 'ruut-widget') {
+  //           console.log('[RUUT widget event]', event.data);
+  //         }
+  //       });
+
+  //       // 🔄 Example: parent sends a message to child
+  //       const childFrame = doc.getElementById('child-frame');
+  //       if (childFrame && childFrame.contentWindow) {
+  //         childFrame.contentWindow.postMessage(
+  //           { action: 'init_widget', message: 'Parent iframe loaded' },
+  //           'https://app.ruut.chat'
+  //         );
+  //       }
+  //     } catch (err) {
+  //       console.error('⚠️ Parent iframe injection failed:', err);
+  //     }
+  //   };
+  // }, [script]);
 
   return (
     <Modal
