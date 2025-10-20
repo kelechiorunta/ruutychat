@@ -180,7 +180,7 @@ function Preview({ isOpen, onClose }) {
                   width: "90%",
                   height: "90%",
                   margin: "auto",
-                  background: "white",
+                  // background: "white",
                   borderRadius: "16px",
                   boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
                   overflow: "hidden",
@@ -195,6 +195,7 @@ function Preview({ isOpen, onClose }) {
                 document.body.style.background = "transparent";
             
                 var BASE_URL = "https://app.ruut.chat";
+                const TOKEN = "${data.website_token || 'pvoRCdKr8Foyv4iTGjKAUzgu'}";
             
                 // Load the SDK script
                 var g = document.createElement("script");
@@ -207,7 +208,7 @@ function Preview({ isOpen, onClose }) {
                   if (window.ruutSDK && typeof window.ruutSDK.run === "function") {
                     console.log("[RUUT] ⚙️ Running ruutSDK...");
                     window.ruutSDK.run({
-                      websiteToken: "Ru9k9gfFJemtgfgQFRabgJMF",
+                      websiteToken: TOKEN,
                       baseUrl: BASE_URL,
                       target: "#ruut-container",
                     });
