@@ -974,18 +974,21 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
           />
 
           <iframe
-            src="ruut-test.html"
-            width="300"
-            height="300"
+            src="/ruut-test.html"
+            width="400"
+            height="600"
             style={{
               display: 'block',
               margin: 'auto',
-              backgroundColor: 'black',
-              borderRadius: '100%'
+              backgroundColor: '#f9f9f9',
+              border: 'none',
+              borderRadius: '12px',
+              boxShadow: '0 6px 24px rgba(0,0,0,0.1)'
             }}
-            title="Preview Iframe"
+            title="RUUT Chat Preview"
           />
 
+          {/* 
           <iframe
             ref={iframeRef}
             width="300"
@@ -997,7 +1000,7 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
               borderRadius: '100%'
             }}
             title="Preview Iframe"
-          />
+          /> */}
 
           <Typography id="modal-title" variant="h6" marginY={2} gutterBottom>
             Live Chat Embedded!
