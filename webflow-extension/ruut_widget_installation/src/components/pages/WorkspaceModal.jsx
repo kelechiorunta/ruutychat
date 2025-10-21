@@ -992,7 +992,7 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
           />
 
           <iframe
-            referrerPolicy="no-referrer"
+            referrerPolicy="no-referrer-when-downgrade"
             ref={iframeRef}
             width="300"
             height="300"
