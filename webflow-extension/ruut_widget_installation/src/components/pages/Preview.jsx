@@ -380,57 +380,47 @@ export default function Preview({ isOpen, onClose }) {
   useEffect(() => {
     if (!isOpen) return;
 
-    const BASE_URL = 'https://app.ruut.chat';
-    const TOKEN = 'Ru9k9gfFJemtgfgQFRabgJMF';
-    const SCRIPT_ID = 'ruut-sdk-script-preview';
-
-    // 🧹 Cleanup any previous widget
+    // Ensure container exists
     const container = document.getElementById('ruut-container');
-    if (container) container.innerHTML = '';
+    if (!container) return;
 
-    // 🧩 Set window settings before script loads
-    window.ruutSettings = {
-      position: 'right',
-      type: 'standard',
-      launcherTitle: 'Chat with us'
-    };
+    // Clean up old content
+    container.innerHTML = '🌀 Loading Ruut Chat Widget...';
 
-    // 🚫 Prevent duplicate injection
-    if (document.getElementById(SCRIPT_ID)) {
-      console.log('[RUUT] SDK already injected');
-      if (window.ruutSDK?.run) {
-        window.ruutSDK.run({ websiteToken: TOKEN, baseUrl: BASE_URL });
-      }
-      return;
-    }
+    // Full script text (kept identical)
+    const ruutScriptText = `
+      (function(d,t) {
+        var BASE_URL = "https://app.ruut.chat";
+        var g = d.createElement(t), s = d.getElementsByTagName(t)[0];
+        g.src = BASE_URL + "/packs/js/sdk.js";
+        g.defer = true;
+        g.async = true;
+        s.parentNode.insertBefore(g, s);
+        g.onload = function() {
+          console.log("[RUUT] ✅ SDK loaded");
+          window.ruutSDK.run({
+            websiteToken: 'Ru9k9gfFJemtgfgQFRabgJMF',
+            baseUrl: BASE_URL
+          });
+        };
+        g.onerror = function(e) {
+          console.error("[RUUT] ❌ SDK load failed", e);
+        };
+      })(document, "script");
+    `;
 
-    // 🧱 Create the SDK <script> dynamically
+    // Create and inject script into container
     const script = document.createElement('script');
-    script.id = SCRIPT_ID;
-    script.src = `${BASE_URL}/packs/js/sdk.js`;
-    script.async = true;
-    script.defer = true;
+    script.type = 'text/javascript';
+    script.text = ruutScriptText;
+    container.appendChild(script);
 
-    script.onload = () => {
-      console.log('[RUUT] ✅ SDK loaded');
-      if (window.ruutSDK?.run) {
-        window.ruutSDK.run({ websiteToken: TOKEN, baseUrl: BASE_URL });
-        console.log('[RUUT] ✅ ruutSDK.run() executed');
-      } else {
-        console.warn('[RUUT] ⚠️ ruutSDK not ready');
-      }
-    };
+    console.log('[RUUT] 🚀 Widget script injected dynamically');
 
-    script.onerror = (e) => console.error('[RUUT] ❌ SDK load failed', e);
-
-    // 📦 Inject into <body> so it can append its iframe properly
-    document.body.appendChild(script);
-
-    // 🧹 Cleanup when modal closes
+    // Cleanup on unmount
     return () => {
-      if (container) container.innerHTML = '';
-      // optional: remove SDK if you want it to reload next open
-      // document.getElementById(SCRIPT_ID)?.remove();
+      container.innerHTML = '';
+      console.log('[RUUT] 🧹 Cleaned up Ruut widget');
     };
   }, [isOpen, id]);
 
@@ -443,7 +433,7 @@ export default function Preview({ isOpen, onClose }) {
       </Modal.Header>
 
       <Modal.Body>
-        {/* ✅ The widget will attach itself here (like in ruut-test.html) */}
+        {/* ✅ Script runs inside this container */}
         <div
           id="ruut-container"
           style={{
@@ -454,10 +444,12 @@ export default function Preview({ isOpen, onClose }) {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 6px 18px rgba(0,0,0,0.1)'
+            boxShadow: '0 6px 18px rgba(0,0,0,0.1)',
+            position: 'relative',
+            overflow: 'hidden'
           }}
         >
-          🌀 Loading RUUT widget...
+          🌀 Preparing Ruut Widget...
         </div>
       </Modal.Body>
 
