@@ -369,109 +369,68 @@
 
 // export default Preview;
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Modal, Button } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 
-function Preview({ isOpen, onClose }) {
-  const iframeRef = useRef(null);
+export default function Preview({ isOpen, onClose }) {
   const { id } = useParams();
 
   useEffect(() => {
-    if (!isOpen || !iframeRef.current) return;
+    if (!isOpen) return;
 
-    const iframe = iframeRef.current;
-    iframe.src = 'about:blank';
+    const BASE_URL = 'https://app.ruut.chat';
+    const TOKEN = 'Ru9k9gfFJemtgfgQFRabgJMF';
+    const SCRIPT_ID = 'ruut-sdk-script-preview';
 
-    iframe.onload = () => {
-      const doc = iframe.contentDocument || iframe.contentWindow.document;
+    // 🧹 Cleanup any previous widget
+    const container = document.getElementById('ruut-container');
+    if (container) container.innerHTML = '';
 
-      // Write base structure with a container
-      doc.open();
-      doc.write(`
-        <!DOCTYPE html>
-        <html lang="en">
-          <head>
-            <meta charset="UTF-8" />
-            <base href="https://app.ruut.chat"/>
-            <title>RUUT Widget Preview</title>
-            <style>
-              html, body {
-                margin: 0;
-                padding: 0;
-                width: 100%;
-                height: 100%;
-                background: #f9f9f9;
-                display: flex;
-                justify-content: center;
-                align-items: center;
-              }
-              #ruut-container {
-                width: 95%;
-                height: 95%;
-                max-width: 480px;
-                max-height: 700px;
-                border-radius: 16px;
-                box-shadow: 0 6px 24px rgba(0,0,0,0.15);
-                overflow: hidden;
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                position: relative;
-              }
-              #loader {
-                font-family: sans-serif;
-                color: #777;
-                font-size: 14px;
-                animation: pulse 1.5s infinite;
-              }
-              @keyframes pulse {
-                0% { opacity: 0.6; }
-                50% { opacity: 1; }
-                100% { opacity: 0.6; }
-              }
-            </style>
-          </head>
-          <body>
-            <div id="ruut-container">
-              <div id="loader">🌀 Loading Ruut Chat Widget...</div>
-            </div>
+    // 🧩 Set window settings before script loads
+    window.ruutSettings = {
+      position: 'right',
+      type: 'standard',
+      launcherTitle: 'Chat with us'
+    };
 
-            <script>
-              window.ruutSettings = {
-                position: "right",
-                type: "standard",
-                launcherTitle: "Chat with us"
-              };
-              (function(d, t) {
-                var BASE_URL = "https://app.ruut.chat";
-                var g = d.createElement(t),
-                    s = d.getElementsByTagName(t)[0];
-                g.src = BASE_URL + "/packs/js/sdk.js";
-                g.defer = true;
-                g.async = true;
-                s.parentNode.insertBefore(g, s);
-                g.onload = function() {
-                  console.log("[RUUT] ✅ SDK loaded");
-                  window.ruutSDK.run({
-                    websiteToken: "Ru9k9gfFJemtgfgQFRabgJMF",
-                    baseUrl: BASE_URL
-                  });
-                  const loader = document.getElementById("loader");
-                  if (loader) loader.textContent = "✅ Widget Ready!";
-                };
-                g.onerror = function(e) {
-                  console.error("[RUUT] ❌ SDK failed to load", e);
-                  const loader = document.getElementById("loader");
-                  if (loader) loader.textContent = "⚠️ Failed to load SDK.";
-                };
-              })(document, "script");
-            </script>
-          </body>
-        </html>
-      `);
-      doc.close();
+    // 🚫 Prevent duplicate injection
+    if (document.getElementById(SCRIPT_ID)) {
+      console.log('[RUUT] SDK already injected');
+      if (window.ruutSDK?.run) {
+        window.ruutSDK.run({ websiteToken: TOKEN, baseUrl: BASE_URL });
+      }
+      return;
+    }
+
+    // 🧱 Create the SDK <script> dynamically
+    const script = document.createElement('script');
+    script.id = SCRIPT_ID;
+    script.src = `${BASE_URL}/packs/js/sdk.js`;
+    script.async = true;
+    script.defer = true;
+
+    script.onload = () => {
+      console.log('[RUUT] ✅ SDK loaded');
+      if (window.ruutSDK?.run) {
+        window.ruutSDK.run({ websiteToken: TOKEN, baseUrl: BASE_URL });
+        console.log('[RUUT] ✅ ruutSDK.run() executed');
+      } else {
+        console.warn('[RUUT] ⚠️ ruutSDK not ready');
+      }
+    };
+
+    script.onerror = (e) => console.error('[RUUT] ❌ SDK load failed', e);
+
+    // 📦 Inject into <body> so it can append its iframe properly
+    document.body.appendChild(script);
+
+    // 🧹 Cleanup when modal closes
+    return () => {
+      if (container) container.innerHTML = '';
+      // optional: remove SDK if you want it to reload next open
+      // document.getElementById(SCRIPT_ID)?.remove();
     };
   }, [isOpen, id]);
 
@@ -480,25 +439,26 @@ function Preview({ isOpen, onClose }) {
   return createPortal(
     <Modal show={true} onHide={onClose} size="lg" centered backdrop="static" keyboard={false}>
       <Modal.Header closeButton>
-        <Modal.Title style={{ width: '100%', textAlign: 'center', margin: 'auto' }}>
-          WORKSPACE PREVIEW
-        </Modal.Title>
+        <Modal.Title style={{ textAlign: 'center', width: '100%' }}>WORKSPACE PREVIEW</Modal.Title>
       </Modal.Header>
 
       <Modal.Body>
-        <embed
-          ref={iframeRef}
-          width="100%"
-          height="500"
+        {/* ✅ The widget will attach itself here (like in ruut-test.html) */}
+        <div
+          id="ruut-container"
           style={{
-            display: 'block',
-            border: 'none',
+            width: '100%',
+            height: '500px',
             borderRadius: '12px',
-            boxShadow: '0 6px 18px rgba(0,0,0,0.1)',
-            margin: 'auto'
+            background: '#f9f9f9',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 6px 18px rgba(0,0,0,0.1)'
           }}
-          title="RUUT Chat Preview"
-        />
+        >
+          🌀 Loading RUUT widget...
+        </div>
       </Modal.Body>
 
       <Modal.Footer>
@@ -515,5 +475,3 @@ function Preview({ isOpen, onClose }) {
     document.getElementById('preview')
   );
 }
-
-export default Preview;
