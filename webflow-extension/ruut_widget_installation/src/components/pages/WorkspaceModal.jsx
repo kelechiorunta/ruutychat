@@ -974,7 +974,7 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
           />
 
           <iframe
-            src="https://ruutchatty.vercel.app/webflow-extension/ruut_widget_installation/public/ruut-test.html"
+            src="/embed"
             allow="camera;microphone;fullscreen;display-capture;picture-in-picture;clipboard-write;"
             id="chatwoot_live_chat_widget"
             width="400"

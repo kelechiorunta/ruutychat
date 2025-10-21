@@ -5,6 +5,7 @@ import CreateWorkspace from './components/pages/CreateWorkspace';
 import CustomizeWorkspace from './components/pages/CustomizeWorkspace';
 import Preview from './components/pages/Preview';
 import Login from './components/pages/Login';
+import EmbedUI from './components/pages/EmbedUI';
 // import { Toaster } from 'react-hot-toast';
 
 const App = () => {
@@ -46,6 +47,7 @@ const App = () => {
         <Route path="/login" element={<Login />} />
         <Route path="/customize/:id" element={<CustomizeWorkspace handleClose={handleClose} />} />
         <Route path="/preview/:id" element={<Preview onClose={handleClose} isOpen={true} />} />
+        <Route path="/embed" element={<EmbedUI onClose={handleClose} isOpen={true} />} />
       </Routes>
     </>
   );
