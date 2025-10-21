@@ -418,10 +418,10 @@ export default function Preview({ isOpen, onClose }) {
     console.log('[RUUT] 🚀 Widget script injected dynamically');
 
     // Cleanup on unmount
-    return () => {
-      container.innerHTML = '';
-      console.log('[RUUT] 🧹 Cleaned up Ruut widget');
-    };
+    // return () => {
+    //   container.innerHTML = '';
+    //   console.log('[RUUT] 🧹 Cleaned up Ruut widget');
+    // };
   }, [isOpen, id]);
 
   if (!isOpen) return null;
