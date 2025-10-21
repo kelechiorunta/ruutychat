@@ -974,6 +974,19 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
           />
 
           <iframe
+            src="/ruut-test.html"
+            width="300"
+            height="300"
+            style={{
+              display: 'block',
+              margin: 'auto',
+              backgroundColor: 'black',
+              borderRadius: '100%'
+            }}
+            title="Preview Iframe"
+          />
+
+          <iframe
             ref={iframeRef}
             width="300"
             height="300"
