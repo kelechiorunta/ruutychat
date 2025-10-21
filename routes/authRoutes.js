@@ -139,7 +139,7 @@ configureGooglePassport(passport);
 authRouter.get('/google', passport.authenticate('google', { scope: ['profile', 'email'] }));
 authRouter.get('/oauth2/redirect/google', passport.authenticate('google'), passportRedirect);
 
-// authRouter.get('/api/proxy', proxyIframeSrc);
+authRouter.get('/api/proxy', proxyIframeSrc);
 /**
  * GET /
  * Redirect to frontend if token exists, otherwise to auth screen

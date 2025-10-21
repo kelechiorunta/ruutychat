@@ -8,7 +8,7 @@ export default function EmbedUI() {
       launcherTitle: 'Chat with us'
     };
 
-    const BASE_URL = 'https://app.ruut.chat';
+    const BASE_URL = 'https://ruutchatty.vercel.app/webflow/api/proxy'; //'https://app.ruut.chat';
     const script = document.createElement('script');
     script.src = `${BASE_URL}/packs/js/sdk.js`;
     script.defer = true;
