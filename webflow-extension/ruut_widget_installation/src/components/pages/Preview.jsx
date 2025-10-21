@@ -188,7 +188,7 @@ function Preview({ isOpen, onClose }) {
                 const container = document.getElementById("ruut-container");
                 const loaderEl = document.getElementById("loader");
 
-                const BASE_URL = "https://ruutchatty.vercel.app/webflow/api/token";
+                const BASE_URL = "https://app.ruut.chat";
                 const TOKEN = "${data.website_token || 'pvoRCdKr8Foyv4iTGjKAUzgu'}";
 
                 // 🧩 MutationObserver to monitor new DOM nodes

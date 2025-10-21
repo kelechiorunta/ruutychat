@@ -973,7 +973,9 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
             height={window.innerHeight}
           />
 
-          <iframe
+          <object data="/embed" width="600" height="300" />
+
+          {/* <iframe
             referrerPolicy="origin-when-cross-origin"
             src="/embed"
             allow="camera;microphone;fullscreen;display-capture;picture-in-picture;clipboard-write;"
@@ -989,10 +991,9 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
               boxShadow: '0 6px 24px rgba(0,0,0,0.1)'
             }}
             title="RUUT Chat Preview"
-          />
+          /> */}
 
           <iframe
-            referrerPolicy="no-referrer-when-downgrade"
             ref={iframeRef}
             width="300"
             height="300"
