@@ -974,7 +974,7 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
           />
 
           <iframe
-            src="/ruut-test.html"
+            src="ruut-test.html"
             width="300"
             height="300"
             style={{
