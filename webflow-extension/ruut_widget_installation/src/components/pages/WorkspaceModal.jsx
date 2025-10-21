@@ -973,7 +973,7 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
             height={window.innerHeight}
           />
 
-          <object data="/embed" width="600" height="300" />
+          <object data="https//app.ruut.chat" width="600" height="300" />
 
           {/* <iframe
             referrerPolicy="origin-when-cross-origin"
