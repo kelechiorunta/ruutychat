@@ -1024,57 +1024,53 @@ export default function WorkspaceModal({ workspaces = [], handleClose }) {
   const [showConfetti, setShowConfetti] = useState(false);
   const iframeRef = useRef(null);
 
-  // ✅ Load Ruut SDK exactly as in CodePen
   useEffect(() => {
     const BASE_URL = 'https://app.ruut.chat';
     const TOKEN = 'Ru9k9gfFJemtgfgQFRabgJMF';
-    const SDK_ID = 'ruut-sdk-script';
+    const SCRIPT_ID = 'ruut-sdk-loader';
 
-    // Set window.ruutSettings before loading SDK
+    // Prevent multiple injections
+    if (document.getElementById(SCRIPT_ID)) return;
+
+    // 🧩 Step 1: Create global config (must exist BEFORE loader)
     window.ruutSettings = {
       position: 'right',
       type: 'standard',
       launcherTitle: 'Chat with us'
     };
 
-    // Prevent duplicate injection
-    if (document.getElementById(SDK_ID)) {
-      console.log('[RUUT] SDK already loaded');
-      return;
-    }
+    // 🧩 Step 2: Create and inject Ruut loader (same as CodePen)
+    (function (d, t) {
+      const g = document.createElement(t);
+      const s = d.getElementsByTagName(t)[0];
+      g.id = SCRIPT_ID;
+      g.src = `${BASE_URL}/packs/js/sdk.js`;
+      g.async = true;
+      g.defer = true;
+      g.onload = function () {
+        console.log('[RUUT] ✅ SDK script loaded');
 
-    const script = document.createElement('script');
-    script.id = SDK_ID;
-    script.src = `${BASE_URL}/packs/js/sdk.js`;
-    script.async = true;
-    script.defer = true;
+        if (window.ruutSDK && typeof window.ruutSDK.run === 'function') {
+          window.ruutSDK.run({ websiteToken: TOKEN, baseUrl: BASE_URL });
+          console.log('[RUUT] ✅ ruutSDK.run() executed');
+        } else {
+          console.warn('[RUUT] ⚠️ SDK loaded but window.ruutSDK not found');
+        }
+      };
+      g.onerror = (e) => console.error('[RUUT] ❌ SDK load failed', e);
+      s.parentNode.insertBefore(g, s);
+    })(document, 'script');
 
-    script.onload = () => {
-      console.log('[RUUT] ✅ SDK loaded');
-      if (window.ruutSDK?.run) {
-        window.ruutSDK.run({ websiteToken: TOKEN, baseUrl: BASE_URL });
-        console.log('[RUUT] ✅ ruutSDK.run() executed');
-      } else {
-        console.warn('[RUUT] ⚠️ ruutSDK not found on window');
-      }
-    };
-
-    script.onerror = (err) => console.error('[RUUT] ❌ Failed to load SDK', err);
-
-    // Inject script after body exists
-    document.body.appendChild(script);
-
-    // Cleanup on unmount
+    // Cleanup
     return () => {
-      const existing = document.getElementById(SDK_ID);
+      const existing = document.getElementById(SCRIPT_ID);
       if (existing) existing.remove();
-      delete window.ruutSDK;
       delete window.ruutSettings;
-      console.log('[RUUT] 🧹 Cleaned up SDK');
+      delete window.ruutSDK;
+      console.log('[RUUT] 🧹 SDK cleaned up');
     };
   }, []);
 
-  /** 🪄 Triggered when user clicks Proceed to embed **/
   const handleEmbed = async (id) => {
     if (!id) return;
     console.log('[RUUT] Embedding workspace', id);
@@ -1182,7 +1178,7 @@ export default function WorkspaceModal({ workspaces = [], handleClose }) {
         </small>
       </Modal.Footer>
 
-      {/* 🎉 Confetti + Preview */}
+      {/* 🎉 Confetti */}
       <Modal
         show={showConfetti}
         onHide={() => setShowConfetti(false)}
