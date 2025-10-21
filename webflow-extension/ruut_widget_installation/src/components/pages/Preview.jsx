@@ -369,7 +369,7 @@
 
 // export default Preview;
 
-import React, { useEffect } from 'react';
+import React, { useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Modal, Button } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
@@ -377,51 +377,63 @@ import { useParams } from 'react-router-dom';
 export default function Preview({ isOpen, onClose }) {
   const { id } = useParams();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isOpen) return;
 
-    // Ensure container exists
-    const container = document.getElementById('ruut-container');
-    if (!container) return;
+    // Find or create the container
+    let container = document.getElementById('ruut-container');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'ruut-container';
+      document.body.appendChild(container);
+    }
 
-    // Clean up old content
-    container.innerHTML = '🌀 Loading Ruut Chat Widget...';
+    // Reset and show loading message
+    container.innerHTML = '<div id="loader">🌀 Loading Ruut Chat Widget...</div>';
 
-    // Full script text (kept identical)
+    // Full script content (identical to working HTML)
     const ruutScriptText = `
       (function(d,t) {
-        var BASE_URL = "https://app.ruut.chat";
-        var g = d.createElement(t), s = d.getElementsByTagName(t)[0];
-        g.src = BASE_URL + "/packs/js/sdk.js";
+        var BASE_URL="https://app.ruut.chat";
+        var g=d.createElement(t),s=d.getElementsByTagName(t)[0];
+        g.src=BASE_URL+"/packs/js/sdk.js";
         g.defer = true;
         g.async = true;
-        s.parentNode.insertBefore(g, s);
-        g.onload = function() {
+        s.parentNode.insertBefore(g,s);
+        g.onload=function(){
           console.log("[RUUT] ✅ SDK loaded");
-          window.ruutSDK.run({
-            websiteToken: 'Ru9k9gfFJemtgfgQFRabgJMF',
-            baseUrl: BASE_URL
-          });
+          if (window.ruutSDK && window.ruutSDK.run) {
+            window.ruutSDK.run({
+              websiteToken: 'Ru9k9gfFJemtgfgQFRabgJMF',
+              baseUrl: BASE_URL
+            });
+            const loader = document.getElementById('loader');
+            if (loader) loader.textContent = "✅ Widget Ready!";
+          } else {
+            console.warn("[RUUT] ⚠️ SDK object not found on window");
+          }
         };
-        g.onerror = function(e) {
+        g.onerror=function(e){
           console.error("[RUUT] ❌ SDK load failed", e);
+          const loader=document.getElementById('loader');
+          if(loader) loader.textContent="⚠️ Failed to load SDK.";
         };
-      })(document, "script");
+      })(document,"script");
     `;
 
-    // Create and inject script into container
+    // Create <script> tag and inject synchronously
     const script = document.createElement('script');
     script.type = 'text/javascript';
     script.text = ruutScriptText;
     container.appendChild(script);
 
-    console.log('[RUUT] 🚀 Widget script injected dynamically');
+    console.log('[RUUT] 🚀 Script injected before paint (useLayoutEffect)');
 
-    // Cleanup on unmount
-    // return () => {
-    //   container.innerHTML = '';
-    //   console.log('[RUUT] 🧹 Cleaned up Ruut widget');
-    // };
+    // Cleanup when modal closes/unmounts
+    return () => {
+      container.innerHTML = '';
+      console.log('[RUUT] 🧹 Cleaned up Ruut widget');
+    };
   }, [isOpen, id]);
 
   if (!isOpen) return null;
@@ -429,11 +441,19 @@ export default function Preview({ isOpen, onClose }) {
   return createPortal(
     <Modal show={true} onHide={onClose} size="lg" centered backdrop="static" keyboard={false}>
       <Modal.Header closeButton>
-        <Modal.Title style={{ textAlign: 'center', width: '100%' }}>WORKSPACE PREVIEW</Modal.Title>
+        <Modal.Title
+          style={{
+            textAlign: 'center',
+            width: '100%',
+            fontWeight: 600,
+            letterSpacing: 0.4
+          }}
+        >
+          WORKSPACE PREVIEW
+        </Modal.Title>
       </Modal.Header>
 
       <Modal.Body>
-        {/* ✅ Script runs inside this container */}
         <div
           id="ruut-container"
           style={{
