@@ -486,7 +486,7 @@ function Preview({ isOpen, onClose }) {
       </Modal.Header>
 
       <Modal.Body>
-        <iframe
+        <embed
           ref={iframeRef}
           width="100%"
           height="500"
