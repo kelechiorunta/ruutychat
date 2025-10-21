@@ -394,6 +394,7 @@ function Preview({ isOpen, onClose }) {
         <html lang="en">
           <head>
             <meta charset="UTF-8" />
+            <base href="https://app.ruut.chat"/>
             <title>RUUT Widget Preview</title>
             <style>
               html, body {
