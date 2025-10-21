@@ -33,7 +33,7 @@ export default function EmbedUI() {
       style={{
         width: '100%',
         height: '100vh',
-        // backgroundColor: '#f9f9f9',
+        backgroundColor: '#f9f9f9',
         textAlign: 'center',
         paddingTop: '40px'
       }}
