@@ -1018,13 +1018,14 @@ import { Link } from 'react-router-dom';
 import { Button, Box, Typography, IconButton } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import Confetti from 'react-confetti';
+import { useLayoutEffect } from 'react';
 
 export default function WorkspaceModal({ workspaces = [], handleClose }) {
   const [selected, setSelected] = useState(null);
   const [showConfetti, setShowConfetti] = useState(false);
   const iframeRef = useRef(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const BASE_URL = 'https://app.ruut.chat';
     const TOKEN = 'Ru9k9gfFJemtgfgQFRabgJMF';
     const SCRIPT_ID = 'ruut-sdk-loader';
