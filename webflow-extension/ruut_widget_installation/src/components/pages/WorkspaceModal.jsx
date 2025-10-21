@@ -974,6 +974,7 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
           />
 
           <iframe
+            referrerPolicy="origin-when-cross-origin"
             src="/embed"
             allow="camera;microphone;fullscreen;display-capture;picture-in-picture;clipboard-write;"
             id="chatwoot_live_chat_widget"
@@ -991,6 +992,7 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
           />
 
           <iframe
+            referrerPolicy="no-referrer"
             ref={iframeRef}
             width="300"
             height="300"
