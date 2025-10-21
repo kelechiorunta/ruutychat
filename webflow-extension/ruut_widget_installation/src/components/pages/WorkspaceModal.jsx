@@ -785,13 +785,13 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
             </head>
             <body>
               <div id="wrapper">
-              <embed src="https://app.ruut.chat">
+              
                 <iframe
                   id="child-frame"
                   src="https://app.ruut.chat"
                   sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
-                >Hello there</iframe>
-              </embed>
+                ></iframe>
+              
               </div>
             </body>
           </html>
@@ -974,7 +974,7 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
           />
 
           <iframe
-            src="/ruut-test.html"
+            src="https://app.ruut.chat"
             width="400"
             height="600"
             style={{
@@ -988,7 +988,6 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
             title="RUUT Chat Preview"
           />
 
-          {/* 
           <iframe
             ref={iframeRef}
             width="300"
@@ -1000,7 +999,7 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
               borderRadius: '100%'
             }}
             title="Preview Iframe"
-          /> */}
+          />
 
           <Typography id="modal-title" variant="h6" marginY={2} gutterBottom>
             Live Chat Embedded!
