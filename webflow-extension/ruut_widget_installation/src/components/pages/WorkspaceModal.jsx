@@ -973,11 +973,9 @@ export default function WorkspaceModal({ workspaces, handleClose }) {
             height={window.innerHeight}
           />
 
-          <object data="https://app.ruut.chat" width="600" height="300" />
-
           <iframe
-            // referrerPolicy="origin-when-cross-origin"
-            src="https://www.openstreetmap.org/export/embed.html?bbox=-0.004017949104309083%2C51.47612752641776%2C0.00030577182769775396%2C51.478569861898606&amp;layer=mapnik"
+            referrerPolicy="origin-when-cross-origin"
+            src="/embed"
             allow="camera;microphone;fullscreen;display-capture;picture-in-picture;clipboard-write;"
             id="chatwoot_live_chat_widget"
             width="400"
