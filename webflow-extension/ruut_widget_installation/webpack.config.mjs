@@ -216,8 +216,14 @@ const reactAppDir = fs.existsSync(path.resolve("./src/react-app"))
 // ✅ Use your production domain for assets
 const PUBLIC_URL = process.env.PUBLIC_URL || "https://ruutchatty.vercel.app";
 
+// Dynamically locate React’s main bundle
+const staticJsDir = path.join(reactAppDir, "static/js");
+const mainJsFile =
+  fs.readdirSync(staticJsDir).find((file) => file.startsWith("main.") && file.endsWith(".js")) ||
+  "main.js";
+
 export default {
-  entry: path.join(reactAppDir, "static/js/main.js"),
+  entry: path.join(staticJsDir, mainJsFile),
 
   output: {
     filename: "bundle.js",

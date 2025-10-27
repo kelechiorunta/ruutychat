@@ -10,7 +10,7 @@
     "build:extension": "mkdir -p dist/webflow-extension && cp -r webflow-extension/* dist/webflow-extension/",
     "bundle": "npm run clean && npm run build:extension && cd dist && zip -r ../bundle.zip . -x \"**/node_modules/*\" \"**/.git/*\" \"*.log\"",
     "deploy:server": "vercel --prod",
-   "build": "cd webflow-extension/ruut_widget_installation && npm run build",
+    "build": "echo '🚀 Starting full build from root...' && cd webflow-extension/ruut_widget_installation && npm run build",
     "start": "node index.js",
     "cy:open": "cypress open"
   },
