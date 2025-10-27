@@ -9,16 +9,14 @@ import ConnectMongoDBSession from 'connect-mongodb-session';
 import path from 'path';
 import helmet from 'helmet';
 import { fileURLToPath } from 'url';
+import fs from 'fs';
+import morgan from 'morgan';
 
 import authRouter from './routes/authRoutes.js';
 import { connectDB } from './db/db.js';
 
-import morgan from 'morgan';
-
-// Setup dotenv to load environmental variables
 dotenv.config();
 
-// Initialize an express server instance
 const app = express();
 
 const DEV_PORT = process.env.DEV_PORT;
@@ -29,24 +27,23 @@ const ALLOWED_DOMAINS = [
   'http://localhost:1337',
   'https://686539bade32441e008d4a45.webflow-ext.com',
   'https://app.ruut.chat'
-]; //process.env.DOMAINS.split(',');
+];
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Connect to MongoDB database
+// ✅ Database connection
 connectDB(process.env.MONGO_URI);
 
-// Session store configuration
+// ✅ MongoDB session store
 const MongoDBStore = ConnectMongoDBSession(session);
-const store = new MongoDBStore(
-  {
-    uri: process.env.MONGO_URI,
-    collection: 'sessions',
-    expires: 1000 * 60 * 60 * 24 * 7
-  } // Sessions expire after 1 week}
-);
-// Cors configuration settings
+const store = new MongoDBStore({
+  uri: process.env.MONGO_URI,
+  collection: 'sessions',
+  expires: 1000 * 60 * 60 * 24 * 7 // 1 week
+});
+
+// ✅ CORS setup
 const corsSetup = {
   origin: (origin, callback) => {
     if (!origin || ALLOWED_DOMAINS.includes(origin)) {
@@ -56,12 +53,13 @@ const corsSetup = {
     }
   },
   credentials: true,
-  allowedHeaders: ['Authorization', 'Content-Type', 'api_access_token', 'client', 'uid'], //allow headers for RUUT
-  method: ['GET', 'POST', 'PUT', 'PATCH', 'OPTIONS']
+  allowedHeaders: ['Authorization', 'Content-Type', 'api_access_token', 'client', 'uid'],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'OPTIONS']
 };
 
+// ✅ Security headers & framing permissions
 app.use((req, res, next) => {
-  res.removeHeader('X-Frame-Options'); // remove default frame restriction
+  res.removeHeader('X-Frame-Options');
   res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader(
@@ -77,66 +75,81 @@ app.use((req, res, next) => {
   next();
 });
 
+// ✅ Session configuration
 const sessionOptions = {
   name: 'auth_session',
   secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
-  store: store,
+  store,
   cookie: {
-    secure: true, // Must be true in production
-    sameSite: 'None', // Required for cross-site
+    secure: true,
+    sameSite: 'None',
     httpOnly: true,
     maxAge: 1000 * 60 * 60 * 24 * 7 // 1 week
   }
 };
 
-// Enable first proxy which is Vercel for production
-app.set('trust proxy', 1); // trust first proxy
-
-// Session storage
+app.set('trust proxy', 1);
 app.use(session(sessionOptions));
-
-// Setup cors middleware for authorized domains
 app.use(cors(corsSetup));
-
-// Setup cookie parser middleware for cookies
 app.use(cookieParser());
-
-//Setup middleware for Login form data handling
 app.use(express.json());
-app.use(bodyParser.urlencoded(true));
+app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
-
 app.use(passport.initialize());
 app.use(passport.session());
+app.use(morgan('common'));
 
-// ✅ Correct usage:
-
+// ✅ Routes
 app.use('/webflow', authRouter);
 
-// app.use(express.static(path.join(__dirname, 'client', 'build')));
-// Catch-all handler for SPA routing
+// -------------------------------------------------------
+// ✅ STATIC FILES SERVING (React + Webflow Extension)
+// -------------------------------------------------------
 
-app.use(
-  express.static(path.join(__dirname, 'webflow-extension', 'ruut_widget_installation', 'public'))
+// 1️⃣ Define build directories
+const reactBuildPath = path.join(
+  __dirname,
+  'webflow-extension',
+  'ruut_widget_installation',
+  'src',
+  'react-app'
 );
 
-app.get('/*', (req, res) => {
-  res.sendFile(
-    path.join(__dirname, 'webflow-extension', 'ruut_widget_installation', 'public', 'index.html')
-  );
-});
+const webflowPublicPath = path.join(
+  __dirname,
+  'webflow-extension',
+  'ruut_widget_installation',
+  'public'
+);
 
-// ErrorHandler middleware
-app.use(morgan('common'));
+// 2️⃣ Serve the React build first (if it exists)
+if (fs.existsSync(reactBuildPath)) {
+  console.log('✅ Serving React build from:', reactBuildPath);
+  app.use(express.static(reactBuildPath));
+
+  app.get('/*', (req, res) => {
+    res.sendFile(path.join(reactBuildPath, 'index.html'));
+  });
+} else {
+  // 3️⃣ Fallback: Serve Webflow extension’s public folder
+  console.log('⚠️ React build not found — serving Webflow public folder instead.');
+  app.use(express.static(webflowPublicPath));
+
+  app.get('/*', (req, res) => {
+    res.sendFile(path.join(webflowPublicPath, 'index.html'));
+  });
+}
+
+// ✅ Error handling
 app.use((err, req, res, next) => {
   console.error(err.stack);
   res.status(500).json({ error: err.message || 'Server Error' });
   next();
 });
 
-// Server listening for initial TCP handshake
+// ✅ Server start
 app.listen(PORT, () => {
-  console.log(`Server is listening at PORT ${PORT}`);
+  console.log(`🚀 Server listening at PORT ${PORT}`);
 });

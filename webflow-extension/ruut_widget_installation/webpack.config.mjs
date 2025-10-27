@@ -192,95 +192,107 @@
 //   ]
 // };
 
-import path from 'path';
-import { fileURLToPath } from 'url';
-import HtmlWebpackPlugin from 'html-webpack-plugin';
-import webpack from 'webpack';
-import dotenv from 'dotenv';
-import TerserPlugin from 'terser-webpack-plugin';
-import CopyWebpackPlugin from 'copy-webpack-plugin';
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+import HtmlWebpackPlugin from "html-webpack-plugin";
+import webpack from "webpack";
+import dotenv from "dotenv";
+import TerserPlugin from "terser-webpack-plugin";
+import CopyWebpackPlugin from "copy-webpack-plugin";
 
 dotenv.config();
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
 
-// Use your production domain for assets
-const PUBLIC_URL = process.env.PUBLIC_URL || 'https://ruutchatty.vercel.app';
+// ✅ Environment-aware React build directory
+// 1️⃣ Prefer copied React build (src/react-app)
+// 2️⃣ Fall back to direct ../../client/build if not found
+const reactAppDir = fs.existsSync(path.resolve("./src/react-app"))
+  ? path.resolve("./src/react-app")
+  : path.resolve("../../client/build");
+
+// ✅ Use your production domain for assets
+const PUBLIC_URL = process.env.PUBLIC_URL || "https://ruutchatty.vercel.app";
 
 export default {
-  entry: './src/index.jsx',
+  entry: path.join(reactAppDir, "static/js/main.js"),
 
   output: {
-    filename: 'bundle.js',
-    path: path.resolve(dirname, 'dist'),
-    publicPath: PUBLIC_URL, // ✅ Assets load from your deployed domain
+    filename: "bundle.js",
+    path: path.resolve(dirname, "dist"),
+    publicPath: PUBLIC_URL,
     clean: true,
-    globalObject: 'self', // ✅ Prevent Webpack runtime evals
+    globalObject: "self",
     environment: {
       arrowFunction: false,
       const: true,
-      dynamicImport: false
-    }
+      dynamicImport: false,
+    },
   },
 
-  target: ['web', 'es2020'],
+  target: ["web", "es2020"],
   devtool: false,
 
   resolve: {
-    extensions: ['.jsx', '.js', '.json'],
+    extensions: [".jsx", ".js", ".json"],
     alias: {
-      react: path.resolve('./node_modules/react'),
-      'react-dom': path.resolve('./node_modules/react-dom')
+      react: path.resolve("./node_modules/react"),
+      "react-dom": path.resolve("./node_modules/react-dom"),
     },
     fullySpecified: false,
     symlinks: true,
-    mainFields: ['browser', 'module', 'main']
+    mainFields: ["browser", "module", "main"],
   },
 
   module: {
     rules: [
-      // ✅ Include @mui and @emotion so they are properly transpiled
+      // ✅ Transpile src + @mui + @emotion
       {
         test: /\.(js|jsx|mjs)$/,
         include: [
-          path.resolve('./src'),
-          path.resolve('./node_modules/@mui'),
-          path.resolve('./node_modules/@emotion')
+          path.resolve("./src"),
+          path.resolve("./node_modules/@mui"),
+          path.resolve("./node_modules/@emotion"),
         ],
         use: {
-          loader: 'babel-loader',
+          loader: "babel-loader",
           options: {
-            presets: [['@babel/preset-env', { targets: 'defaults' }], '@babel/preset-react'],
+            presets: [
+              ["@babel/preset-env", { targets: "defaults" }],
+              "@babel/preset-react",
+            ],
             plugins: [
-              ['@emotion', { sourceMap: false, autoLabel: 'never', labelFormat: '[local]' }]
-            ]
-          }
-        }
+              [
+                "@emotion",
+                { sourceMap: false, autoLabel: "never", labelFormat: "[local]" },
+              ],
+            ],
+          },
+        },
       },
 
-      // ✅ CSS and SCSS
+      // ✅ CSS + SCSS
       {
         test: /\.s?css$/,
-        use: ['style-loader', 'css-loader', 'sass-loader']
+        use: ["style-loader", "css-loader", "sass-loader"],
       },
 
-      // ✅ Image and static assets handling
+      // ✅ Image + static assets
       {
         test: /\.(png|jpe?g|gif|svg)$/i,
-        type: 'asset/resource',
+        type: "asset/resource",
         generator: {
-          filename: 'assets/[name][ext]'
-        }
-      }
-    ]
+          filename: "assets/[name][ext]",
+        },
+      },
+    ],
   },
 
   cache: {
-    type: 'filesystem',
-    buildDependencies: {
-      config: [filename]
-    }
+    type: "filesystem",
+    buildDependencies: { config: [filename] },
   },
 
   optimization: {
@@ -291,70 +303,72 @@ export default {
         terserOptions: {
           compress: { drop_console: true, passes: 2 },
           format: { comments: false },
-          safari10: true
-        }
-      })
-    ]
+          safari10: true,
+        },
+      }),
+    ],
   },
 
   devServer: {
     static: {
-      directory: path.join(dirname, 'public'),
-      watch: true
+      directory: path.join(dirname, "public"),
+      watch: true,
     },
     compress: true,
     port: 1337,
     hot: true,
     open: true,
     headers: {
-      'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
-      Pragma: 'no-cache',
-      Expires: '0',
-      'Surrogate-Control': 'no-store'
-    }
+      "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+      Pragma: "no-cache",
+      Expires: "0",
+      "Surrogate-Control": "no-store",
+    },
   },
 
   plugins: [
-    // ✅ Inject HTML
+    // ✅ Use React app’s index.html as template if present
     new HtmlWebpackPlugin({
-      template: path.resolve(dirname, 'public/index.html')
+      templateContent: () => {
+        const htmlPath = path.join(reactAppDir, "index.html");
+        if (fs.existsSync(htmlPath)) {
+          return fs.readFileSync(htmlPath, "utf8");
+        }
+        console.warn("⚠️ No index.html found in React build directory:", htmlPath);
+        return "<!DOCTYPE html><html><body><div id='root'></div></body></html>";
+      },
+      inject: false,
     }),
 
-    // ✅ Copy all static assets to /dist for deployment
+    // ✅ Copy built React static assets
     new CopyWebpackPlugin({
       patterns: [
-        {
-          from: path.resolve(dirname, 'public'),
-          to: path.resolve(dirname, 'dist'),
-          noErrorOnMissing: true,
-          globOptions: { ignore: ['**/index.html'] }
-        }
-      ]
+        { from: path.join(reactAppDir, "static/media"), to: "media", noErrorOnMissing: true },
+        { from: path.join(reactAppDir, "static/css"), to: "css", noErrorOnMissing: true },
+      ],
     }),
 
-    // ✅ Strip unsafe evals and localhost references from runtime
+    // ✅ Sanitize runtime code (remove evals, localhost, etc.)
     {
       apply(compiler) {
-        compiler.hooks.compilation.tap('SanitizeRuntimePlugin', (compilation) => {
+        compiler.hooks.compilation.tap("SanitizeRuntimePlugin", (compilation) => {
           compilation.hooks.processAssets.tap(
             {
-              name: 'SanitizeRuntimePlugin',
-              stage: webpack.Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_INLINE
+              name: "SanitizeRuntimePlugin",
+              stage: webpack.Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_INLINE,
             },
             (assets) => {
               for (const assetName of Object.keys(assets)) {
-                if (assetName.endsWith('.js')) {
+                if (assetName.endsWith(".js")) {
                   let source = assets[assetName].source().toString();
 
-                  // 1️⃣ Remove Webpack’s runtime global evals
-                  source = source.replace(/new Function\(["']return this["']\)\(\)/g, 'self');
+                  // Remove Webpack runtime evals
+                  source = source.replace(/new Function\(["']return this["']\)\(\)/g, "self");
 
-                  // 2️⃣ Strip localhost strings
-                  source = source.replace(/http:\/\/localhost(:\d+)?/g, '');
+                  // Strip localhost references
+                  source = source.replace(/http:\/\/localhost(:\d+)?/g, "");
                   source = source.replace(/["']localhost["']/g, '""');
-
-                  // 3️⃣ Replace stray “localhost” in URLs
-                  source = source.replace(/localhost/g, 'ruutchat.vercel.app');
+                  source = source.replace(/localhost/g, "ruutchat.vercel.app");
 
                   compilation.updateAsset(assetName, new webpack.sources.RawSource(source));
                 }
@@ -362,13 +376,14 @@ export default {
             }
           );
         });
-      }
+      },
     },
 
     // ✅ Define environment variables
     new webpack.DefinePlugin({
-      'process.env': JSON.stringify(process.env),
-      'process.env.PUBLIC_URL': JSON.stringify(PUBLIC_URL)
-    })
-  ]
+      "process.env": JSON.stringify(process.env),
+      "process.env.PUBLIC_URL": JSON.stringify(PUBLIC_URL),
+    }),
+  ],
 };
+

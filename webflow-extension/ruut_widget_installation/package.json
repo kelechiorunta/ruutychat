@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "concurrently \"webflow extension serve\" \"npm run watch-webpack\"",
-    "build": "npm install && npm run build-webpack && npx webflow-cli extension bundle",
-    "watch-webpack": "webpack --config webpack.config.mjs --mode development --watch",
+    "copy-react-build": "mkdir -p src/react-app && cp -r ../../client/build/* src/react-app/",
     "build-webpack": "webpack --config webpack.config.mjs --mode production",
-    "clean": "rm -rf dist bundle.zip",
+    "bundle:webflow": "npx webflow-cli extension bundle",
+    "build": "cd ../../client && npm run build && cd ../webflow-extension/ruut_widget_installation && npm run copy-react-build && npm run build-webpack && npm run bundle:webflow",
+    "clean": "rm -rf dist src/react-app bundle.zip",
     "prepare-bundle": "npm run clean && npm run build",
     "lint": "eslint . --ext .ts,.tsx"
   },
