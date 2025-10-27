@@ -6,8 +6,7 @@
     {
       "src": "index.js",
       "use": "@vercel/node"
-    },
-    { "src": "webflow-extension/ruut_widget_installation/package.json", "use": "@vercel/static-build" }
+    }
   ],
   "routes": [
     {
@@ -20,5 +19,3 @@
     "PUBLIC_URL": "https://ruutchat.vercel.app"
   }
 }
-
-

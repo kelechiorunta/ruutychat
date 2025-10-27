@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter, HashRouter } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 
-import App from './App';
+import App from './App.jsx';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import './styles/custom.scss';
 import 'react-toastify/dist/ReactToastify.css';
