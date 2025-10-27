@@ -9,7 +9,7 @@
   "build:react": "cd ../../client && npm ci && npm run build",
   "clean": "rm -rf dist src/react-app bundle.zip",
   "build:full": "npm run clean && npm run copy-react-build && npm run build-webpack && npm run bundle:webflow",
-  "build": "npm run clean && npm run build:react && npm run copy-react-build && npm run build-webpack && npm run bundle:webflow",
+  "build": "npm run clean && npm run build:react && npm run copy-react-build",
   "prepare-bundle": "npm run clean && npm run build",
   "lint": "eslint . --ext .ts,.tsx"
 }
