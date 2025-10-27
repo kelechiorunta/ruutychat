@@ -5,7 +5,7 @@
       "src": "index.js",
       "use": "@vercel/node"
     },
-    { "src": "package.json", "use": "@vercel/static-build" }
+    { "src": "/webflow-extension/ruut_widget_installation/package.json", "use": "@vercel/static-build" }
   ],
   "routes": [
     {
