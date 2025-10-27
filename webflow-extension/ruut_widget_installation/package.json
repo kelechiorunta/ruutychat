@@ -5,19 +5,12 @@
   "dev": "concurrently \"webflow extension serve\" \"npm run watch-webpack\"",
 
   "copy-react-build": "node ./scripts/copy-react-build.mjs",
-
   "build-webpack": "webpack --config webpack.config.mjs --mode production",
-
   "bundle:webflow": "npx webflow-cli extension bundle",
-
   "build": "npm run clean && npm run build:react && npm run copy-react-build && npm run build-webpack && npm run bundle:webflow",
-
-  "build:react": "cd ../../client && npm ci && npm run build",
-
+  "build:react": "cd ../../client && npm install && npm ci && npm run build",
   "clean": "rm -rf dist src/react-app bundle.zip",
-
   "prepare-bundle": "npm run clean && npm run build",
-
   "lint": "eslint . --ext .ts,.tsx"
 }
 ,
