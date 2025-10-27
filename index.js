@@ -119,12 +119,12 @@ app.use('/webflow', authRouter);
 // Catch-all handler for SPA routing
 
 app.use(
-  express.static(path.join(__dirname, 'webflow-extension', 'ruut_widget_installation', 'public'))
+  express.static(path.join(__dirname, 'webflow-extension', 'ruut_widget_installation', 'dist'))
 );
 
 app.get('/*', (req, res) => {
   res.sendFile(
-    path.join(__dirname, 'webflow-extension', 'ruut_widget_installation', 'public', 'index.html')
+    path.join(__dirname, 'webflow-extension', 'ruut_widget_installation', 'dist', 'index.html')
   );
 });
 
