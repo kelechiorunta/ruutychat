@@ -2,19 +2,14 @@
   "name": "Ruut Chat",
   "version": "1.0.0",
   "scripts": {
-  "dev": "concurrently \"webflow extension serve\" \"npm run watch-webpack\"",
-  "copy-react-build": "node ./scripts/copy-react-build.mjs",
-  "build-webpack": "webpack --config webpack.config.mjs --mode production",
-  "bundle:webflow": "npx webflow-cli extension bundle",
-  "build:react": "cd ../../client && npm ci && npm run build",
-  "clean": "rm -rf dist src/react-app bundle.zip",
-  "build:full": "npm run clean && npm run copy-react-build && npm run build-webpack && npm run bundle:webflow",
-  "build": "npm run clean && npm run build:react && npm run copy-react-build",
-  "prepare-bundle": "npm run clean && npm run build",
-  "lint": "eslint . --ext .ts,.tsx"
-}
-
-,
+    "dev": "concurrently \"webflow extension serve\" \"npm run watch-webpack\"",
+    "build": "npm run build-webpack && webflow extension bundle",
+    "watch-webpack": "webpack --config webpack.config.mjs --mode development --watch",
+    "build-webpack": "webpack --config webpack.config.mjs --mode production",
+    "clean": "rm -rf dist bundle.zip",
+    "prepare-bundle": "npm run clean && npm run build",
+    "lint": "eslint . --ext .ts,.tsx"
+  },
   "devDependencies": {
     "@babel/preset-env": "^7.28.3",
     "@babel/preset-react": "^7.27.1",
