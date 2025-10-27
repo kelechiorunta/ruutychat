@@ -214,7 +214,7 @@ export default {
   output: {
     filename: 'bundle.js',
     path: path.resolve(dirname, 'dist'),
-    publicPath: '/', // ✅ Assets load from your deployed domain
+    publicPath: PUBLIC_URL, // ✅ Assets load from your deployed domain
     clean: true,
     globalObject: 'self', // ✅ Prevent Webpack runtime evals
     environment: {
