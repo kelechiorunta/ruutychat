@@ -285,7 +285,7 @@ const LoginForm = () => {
         </Formik>
 
         {/* Footer */}
-        <Typography variant="caption" color="grey.500" align="center" display="block" mt={3}>
+        {/* <Typography variant="caption" color="grey.500" align="center" display="block" mt={3}>
           By signing up, I accept the RUUT CSM{' '}
           <a href="#" style={{ color: '#bb86fc' }}>
             Terms of Service
@@ -295,7 +295,7 @@ const LoginForm = () => {
             Privacy Notice
           </a>
           .
-        </Typography>
+        </Typography> */}
       </Paper>
     </Container>
   );
