@@ -6,16 +6,15 @@ import {
   Container,
   TextField,
   Typography,
-  Divider,
   IconButton,
   Paper
 } from '@mui/material';
-import GoogleIcon from '@mui/icons-material/Google';
+
 import CloseIcon from '@mui/icons-material/Close';
 import { Formik, Form, ErrorMessage } from 'formik';
 // import { Formik } from 'formik';
 import * as Yup from 'yup';
-import { useNavigate } from 'react-router-dom';
+
 
 const LoginSchema = Yup.object().shape({
   email: Yup.string().email('Invalid email').required('Required'),
