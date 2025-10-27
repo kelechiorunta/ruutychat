@@ -22,6 +22,7 @@ const app = express();
 const DEV_PORT = process.env.DEV_PORT;
 const PORT = process.env.PORT || DEV_PORT;
 const ALLOWED_DOMAINS = [
+
   'https://ruutchatty.vercel.app',
   'https://ruutchat.vercel.app',
   'http://localhost:1337',
@@ -67,10 +68,10 @@ app.use((req, res, next) => {
     'Authorization, Content-Type, api_access_token, client, uid'
   );
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, OPTIONS');
-  res.setHeader('Cross-Origin-Embedder-Policy', 'credentialless');
-  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
-  res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-  res.setHeader('Permissions-Policy', 'interest-cohort=()');
+  // res.setHeader('Cross-Origin-Embedder-Policy', 'credentialless');
+  // res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  // res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+  // res.setHeader('Permissions-Policy', 'interest-cohort=()');
   res.setHeader('X-Frame-Options', 'ALLOWALL'); // ✅ allow iframe embedding
   next();
 });
