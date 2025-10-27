@@ -68,10 +68,6 @@ app.use((req, res, next) => {
     'Authorization, Content-Type, api_access_token, client, uid'
   );
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, OPTIONS');
-  // res.setHeader('Cross-Origin-Embedder-Policy', 'credentialless');
-  // res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
-  // res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-  // res.setHeader('Permissions-Policy', 'interest-cohort=()');
   res.setHeader('X-Frame-Options', 'ALLOWALL'); // ✅ allow iframe embedding
   next();
 });
