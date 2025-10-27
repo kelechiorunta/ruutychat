@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "concurrently \"webflow extension serve\" \"npm run watch-webpack\"",
-    "build": "npm run build-webpack && npx webflow-cli extension bundle",
+    "build": "npm ci && npm run build-webpack && npx webflow-cli extension bundle",
     "watch-webpack": "webpack --config webpack.config.mjs --mode development --watch",
     "build-webpack": "webpack --config webpack.config.mjs --mode production",
     "clean": "rm -rf dist bundle.zip",
@@ -35,6 +35,7 @@
     "@mui/icons-material": "^7.3.2",
     "@mui/material": "^7.3.2",
     "bootstrap": "^5.3.7",
+    "dotenv": "^17.2.3",
     "formik": "^2.4.6",
     "react-bootstrap": "^2.10.10",
     "react-confetti": "^6.4.0",
