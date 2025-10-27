@@ -11,7 +11,7 @@
     "build:extension": "mkdir -p dist/webflow-extension && cp -r webflow-extension/* dist/webflow-extension/",
     "bundle": "npm run clean && npm run build:extension && cd dist && zip -r ../bundle.zip . -x \"**/node_modules/*\" \"**/.git/*\" \"*.log\"",
     "deploy:server": "vercel --prod",
-    "build": "echo '⚙️ Building RUUT Webflow OAuth backend...' && mkdir -p webflow-extension/ruut_widget_installation/public && echo 'Build complete'",
+    "build": "echo '⚙️ Building RUUT Webflow OAuth backend...' && mkdir -p webflow-extension/ruut_widget_installation/dist && echo 'Build complete'",
     "cy:open": "cypress open"
   },
   "keywords": [],
