@@ -6,7 +6,7 @@
       "use": "@vercel/node"
     },
     {
-      "src": "webflow-extension/ruut_widget_installation/package.json",
+      "src": "package.json",
       "use": "@vercel/static-build"
     }
   ],
