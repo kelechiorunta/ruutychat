@@ -1,7 +1,24 @@
 {
   "version": 2,
   "buildCommand": "npm run build",
-  "builds": [{ "src": "index.js", "use": "@vercel/node" }],
-  "routes": [{ "src": "/(.*)", "dest": "index.js" }]
+  "installCommand": "npm install",
+  "builds": [
+    {
+      "src": "index.js",
+      "use": "@vercel/node"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "index.js"
+    },
+    { "src": "webflow-extension/ruut_widget_installation/package.json", "use": "@vercel/static-build" }
+  ],
+  "env": {
+    "NODE_ENV": "production",
+    "PUBLIC_URL": "https://ruutchat.vercel.app"
+  }
 }
+
 
